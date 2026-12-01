@@ -16,6 +16,7 @@ export default function About() {
         <Link to="/real-time" className="btn btn-primary">Start Your Booth</Link>
         <Link to="/templates" className="btn btn-ghost">Explore Templates</Link>
       </div>
+      <p className="muted"><strong>Created by:</strong> IbnuStudio</p>
     </section>
   )
 }

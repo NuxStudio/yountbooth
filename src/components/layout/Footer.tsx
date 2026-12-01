@@ -14,7 +14,7 @@ export default function Footer() {
         <Link to="/gallery">My Gallery</Link>
         <Link to="/about">About</Link>
       </nav>
-      <p className="muted-light small">© {new Date().getFullYear()} YountBooth</p>
+      <p className="muted-light small">© {new Date().getFullYear()} YountBooth · Created by IbnuStudio</p>
     </footer>
   )
 }
