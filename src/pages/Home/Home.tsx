@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Camera, Heart, Link2, Upload, Users, Video } from 'lucide-react'
 import BoothIllustration from '@/components/common/BoothIllustration'
@@ -16,6 +17,15 @@ const steps = [
 ]
 
 export default function Home() {
+  const [donation, setDonation] = useState(10000)
+
+  const donationMessages: Record<number, string> = {
+    1000: 'Sedikit kopi hangat untuk semangatku membuat YountBooth ☕',
+    5000: 'Cukup untuk satu senyum kecil yang membantu YountBooth tetap tersenyum ✨',
+    10000: 'Terima kasih sudah membantu YountBooth tumbuh dan menyimpan lebih banyak kenangan 🤍',
+    25000: 'Kebaikanmu membantu kami membuat fitur baru yang lebih seru dan cantik 🎀',
+  }
+
   return (
     <>
       <section className="hero">
@@ -93,6 +103,34 @@ export default function Home() {
           YountBooth is a small photobooth that lives in your browser. Photos stay on your device unless you choose to save them.
         </p>
         <Link to="/about" className="text-link">Read more</Link>
+      </section>
+
+      <section className="donation" aria-labelledby="donation-title">
+        <div className="donation-card">
+          <div className="donation-copy">
+            <span className="donation-kicker">Dukung YountBooth</span>
+            <h2 id="donation-title" className="section-title">A little kindness goes a long way</h2>
+            <p className="lead">YountBooth dibuat untuk menyimpan momen kecil yang berarti. Kalau YountBooth pernah membuat harimu sedikit lebih hangat, dukungan tulusmu akan sangat berarti.</p>
+            <div className="donation-options" aria-label="Choose donation amount">
+              {[1000, 5000, 10000, 25000].map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  className={`donation-option ${donation === amount ? 'active' : ''}`}
+                  onClick={() => {
+                    setDonation(amount)
+                  }}
+                >Rp {amount.toLocaleString('id-ID')}</button>
+              ))}
+            </div>
+            <p className="donation-note">{donationMessages[donation!]}</p>
+            <p className="donation-note">Tidak ada nominal yang terlalu kecil. Yang penting, diberikan dengan tulus. 🤍</p>
+          </div>
+          <div className="donation-qr">
+            <img src="https://files.catbox.moe/zq80vu.jpg" alt="QRIS donation YountBooth" />
+            <span>Pindai QRIS untuk mendukung YountBooth</span>
+          </div>
+        </div>
       </section>
     </>
   )
