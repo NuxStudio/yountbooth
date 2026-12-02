@@ -11,6 +11,7 @@ export async function fetchLiveKitToken(roomId: string): Promise<{ token: string
     const serverError = data?.error as string | undefined
     if (serverError === 'not_a_member') throw new Error('You are not a member of this room. Leave and join again with the room link.')
     if (serverError === 'room_expired') throw new Error('This room has expired. Create or join a new room.')
+    if (serverError === 'livekit_credentials_missing') throw new Error('LiveKit credentials are missing in Supabase. Set LIVEKIT_API_KEY, LIVEKIT_API_SECRET, and LIVEKIT_URL.')
     throw new Error('LiveKit video is not configured yet. Deploy livekit-token and set LIVEKIT_API_KEY, LIVEKIT_API_SECRET, and LIVEKIT_URL in Supabase.')
   }
   return data as { token: string; url: string }

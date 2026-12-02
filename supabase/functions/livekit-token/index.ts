@@ -32,13 +32,20 @@ Deno.serve(async (req) => {
       .from('room_participants').select('display_name').eq('room_id', roomId).eq('user_id', user.id).maybeSingle()
     if (!me) return json(403, { error: 'not_a_member' })
 
-    const at = new AccessToken(Deno.env.get('LIVEKIT_API_KEY')!, Deno.env.get('LIVEKIT_API_SECRET')!, {
+    const livekitKey = Deno.env.get('LIVEKIT_API_KEY')
+    const livekitSecret = Deno.env.get('LIVEKIT_API_SECRET')
+    const livekitUrl = Deno.env.get('LIVEKIT_URL')
+    if (!livekitKey || !livekitSecret || !livekitUrl) {
+      return json(500, { error: 'livekit_credentials_missing' })
+    }
+
+    const at = new AccessToken(livekitKey, livekitSecret, {
       identity: user.id,
       name: me.display_name,
       ttl: '2h',
     })
     at.addGrant({ roomJoin: true, room: roomId, canPublish: true, canSubscribe: true, canPublishData: true })
-    return json(200, { token: await at.toJwt(), url: Deno.env.get('LIVEKIT_URL') })
+    return json(200, { token: await at.toJwt(), url: livekitUrl })
   } catch (e) {
     console.error(e)
     return json(500, { error: 'server_error' })

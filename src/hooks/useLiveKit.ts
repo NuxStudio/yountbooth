@@ -49,7 +49,10 @@ export function useLiveKit(roomId: string | undefined, deviceId?: string) {
       } catch (e) {
         if (cancelled) return
         setStatus('error')
-        setError(e instanceof Error ? e.message : 'Could not connect to the video room.')
+        const message = e instanceof Error ? e.message : 'Could not connect to the video room.'
+        setError(message.includes('Could not fetch region settings')
+          ? 'LiveKit rejected the API key for this project/domain. Create the key inside the LiveKit project that owns your project URL, then update Supabase secrets.'
+          : message)
       }
     })()
 
