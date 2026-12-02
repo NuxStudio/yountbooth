@@ -241,3 +241,10 @@ input[type='text'], input[type='email'], input[type='password'], input[type='sea
 .tpl-open img { width: 100%; max-width: 230px; height: auto; box-shadow: 0 8px 18px rgba(0,0,0,.45); }
 .tpl-open { cursor: default; }
 .btn-row .fav { flex: none; }
+
+/* Emoji picker */
+.emoji-grid { display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); gap: 8px; }
+.emoji-button { min-height: 48px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: rgba(255,255,255,.08); font-size: 28px; line-height: 1; cursor: pointer; transition: transform .12s ease, background .12s ease; }
+.emoji-button:hover { transform: translateY(-2px) scale(1.04); background: rgba(255,255,255,.16); }
+.emoji-button:active { transform: scale(.96); }
+@media (max-width: 520px) { .emoji-grid { grid-template-columns: repeat(4, minmax(44px, 1fr)); } }

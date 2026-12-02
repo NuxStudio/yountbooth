@@ -50,7 +50,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 /** Stiker atau teks yang diletakkan pengguna di atas strip (koordinat = piksel strip, skala 1). */
 export interface Overlay {
   id: string
-  kind: 'sticker' | 'text'
+  kind: 'sticker' | 'emoji' | 'text'
   deco?: DecoKind
   text?: string
   x: number

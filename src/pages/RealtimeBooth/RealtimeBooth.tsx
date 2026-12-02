@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Camera, Download, FlipHorizontal, ImagePlus, RotateCcw, SwitchCamera, X } from 'lucide-react'
 import TemplateCanvas from '@/components/templates/TemplateCanvas'
@@ -53,6 +53,7 @@ export default function RealtimeBooth() {
   const [notice, setNotice] = useState('')
   const [exporting, setExporting] = useState(false)
   const runId = useRef(0)
+  const navigate = useNavigate()
 
   // Batalkan sesi yang sedang berjalan saat halaman ditinggalkan.
   useEffect(
@@ -199,7 +200,14 @@ export default function RealtimeBooth() {
             <button type="button" className="btn btn-ghost" onClick={retake}>
               <RotateCcw size={16} /> Retake all photos
             </button>
-            <Link to="/editor" className="btn btn-cream">Edit and decorate</Link>
+            <button
+              type="button"
+              className="btn btn-cream"
+              onClick={() => {
+                session.setSession(photos, footer)
+                navigate('/editor', { state: { photos, footer } })
+              }}
+            >Edit and decorate</button>
             <Link to="/templates" className="text-link">Browse all templates</Link>
             {notice && <p className="notice" role="alert">{notice}</p>}
           </div>

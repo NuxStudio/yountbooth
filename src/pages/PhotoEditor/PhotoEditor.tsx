@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Download, RotateCw, Save, Trash2, Type } from 'lucide-react'
 import { computeGeometry, loadTemplateFonts, renderStrip } from '@/engine/canvasRenderer'
 import { DEFAULT_ADJUST, DEFAULT_CROP, LOOKS, processPhoto, type Adjust, type CropEdit, type LookKey } from '@/engine/filterEngine'
@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { saveStrip } from '@/services/photo.service'
 import { allTemplates, categories, getTemplate } from '@/templates'
 import { CATEGORY_LABELS, type BorderStyle, type DecoKind, type FontKey, type Overlay, type Pattern, type TemplateConfig } from '@/types/template'
+import type { PhotoSource } from '@/engine/canvasRenderer'
 
 type Tab = 'look' | 'adjust' | 'frame' | 'stickers' | 'photo'
 const TABS: { key: Tab; label: string }[] = [
@@ -21,6 +22,7 @@ const STICKERS: { deco: DecoKind; label: string }[] = [
   { deco: 'bow', label: 'Bows' }, { deco: 'bunny', label: 'Bunnies' }, { deco: 'bear', label: 'Bears' },
   { deco: 'sparkle', label: 'Sparkles' }, { deco: 'smiley', label: 'Smileys' }, { deco: 'doodle', label: 'Doodles' },
 ]
+const EMOJIS = ['🤍','🩷','✨','⭐','🌸','🎀','🧸','🫶','😇','🪽','🍓','🦋','💿','📸','🎞️','😎','🥹','💫','🫧','☁️']
 const BORDERS: BorderStyle[] = ['none', 'solid', 'double', 'dashed', 'dotted', 'scallop', 'film']
 const FONTS: { key: FontKey; label: string }[] = [
   { key: 'display', label: 'Playfair' }, { key: 'script', label: 'Cormorant script' }, { key: 'body', label: 'DM Sans' },
@@ -48,10 +50,16 @@ function Slider({ label, value, min, max, step = 1, onChange }: { label: string;
 }
 
 export default function PhotoEditor() {
-  const { photos, footer } = usePhotoSession()
+  const { photos: sessionPhotos, footer: sessionFooter, restoring } = usePhotoSession()
   const { selected, select } = useSelectedTemplate()
   const { user, isAnonymous, configured } = useAuth()
   const base: TemplateConfig = selected ?? getTemplate('seoul-diary')!
+
+  const location = useLocation()
+  const navigationPhotos = (location.state as { photos?: PhotoSource[]; footer?: string } | null)?.photos
+  const navigationFooter = (location.state as { photos?: PhotoSource[]; footer?: string } | null)?.footer
+  const photos = navigationPhotos?.length ? navigationPhotos : sessionPhotos
+  const footer = navigationFooter ?? sessionFooter
 
   const [tab, setTab] = useState<Tab>('look')
   const [adjust, setAdjust] = useState<Adjust>(DEFAULT_ADJUST)
@@ -106,6 +114,19 @@ export default function PhotoEditor() {
     return () => { cancelled = true }
   }, [tpl, processed, count, footerText, overlays])
 
+  useEffect(() => {
+    setCrops((current) => photos.map((_, i) => current[i] ? { ...current[i] } : { ...DEFAULT_CROP }))
+  }, [photos.length])
+
+  if (restoring && !navigationPhotos?.length) {
+    return (
+      <section className="page-narrow">
+        <h1 className="display">Photo Editor</h1>
+        <p className="lead">Loading your photo strip…</p>
+      </section>
+    )
+  }
+
   if (count === 0) {
     return (
       <section className="page-narrow">
@@ -136,6 +157,11 @@ export default function PhotoEditor() {
     setSelId(o.id)
     setTextDraft('')
   }
+  const addEmoji = (emoji: string) => {
+    const o: Overlay = { id: `o${++uid}`, kind: 'emoji', text: emoji, x: geo.width / 2, y: geo.height / 2, size: 44, rot: 0, color: '#ffffff' }
+    setOverlays((os) => [...os, o])
+    setSelId(o.id)
+  }
 
   const toStrip = (e: RPointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -144,7 +170,9 @@ export default function PhotoEditor() {
   const hit = (o: Overlay, x: number, y: number) =>
     o.kind === 'text'
       ? Math.abs(x - o.x) < ((o.text?.length ?? 1) * o.size * 0.32 + 10) && Math.abs(y - o.y) < o.size * 0.75
-      : Math.hypot(x - o.x, y - o.y) < Math.max(o.size * 1.2, 24)
+      : o.kind === 'emoji'
+        ? Math.hypot(x - o.x, y - o.y) < o.size * 0.9
+        : Math.hypot(x - o.x, y - o.y) < Math.max(o.size * 1.2, 24)
   const onDown = (e: RPointerEvent<HTMLCanvasElement>) => {
     const { x, y } = toStrip(e)
     const found = [...overlays].reverse().find((o) => hit(o, x, y))
@@ -261,6 +289,9 @@ export default function PhotoEditor() {
             <div className="row">
               <input type="text" placeholder="Add text" maxLength={30} value={textDraft} onChange={(e) => setTextDraft(e.target.value)} aria-label="Text to add" />
               <button type="button" className="btn btn-cream" onClick={addText}><Type size={16} /> Add</button>
+            </div>
+            <div className="emoji-grid" aria-label="Aesthetic emoji stickers">
+              {EMOJIS.map((emoji) => <button key={emoji} type="button" className="emoji-button" onClick={() => addEmoji(emoji)} aria-label={`Add ${emoji}`}>{emoji}</button>)}
             </div>
             <p className="muted small">Drag stickers and text on the strip to place them.</p>
             {selOverlay ? (

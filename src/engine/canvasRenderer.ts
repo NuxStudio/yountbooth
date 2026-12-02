@@ -354,6 +354,12 @@ export function renderStrip(canvas: HTMLCanvasElement, tpl: TemplateConfig, opts
       c.fillStyle = o.color
       c.font = `700 ${o.size}px ${family}`
       c.fillText(o.text, 0, 0)
+    } else if (o.kind === 'emoji' && o.text) {
+      c.fillStyle = o.color
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.font = `${o.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
+      c.fillText(o.text, 0, 0)
     }
     c.restore()
   }

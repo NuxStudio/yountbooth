@@ -1,25 +1,88 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { PhotoSource } from '@/engine/canvasRenderer'
 
 interface SessionState {
   photos: PhotoSource[]
   footer: string
+  restoring: boolean
   setSession: (photos: PhotoSource[], footer: string) => void
   clear: () => void
 }
 
 const Ctx = createContext<SessionState | null>(null)
+const KEY = 'yountbooth:editor-session'
 
-/** Foto yang baru diambil, disimpan di memori saja (tidak ke server) untuk dibawa ke editor. */
+interface StoredSession { photos: string[]; footer: string }
+
+function readStored(): StoredSession | null {
+  try {
+    const raw = sessionStorage.getItem(KEY)
+    return raw ? JSON.parse(raw) as StoredSession : null
+  } catch {
+    return null
+  }
+}
+
+function photoToDataUrl(photo: PhotoSource): string {
+  const canvas = document.createElement('canvas')
+  const w = photo.width
+  const h = photo.height
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+  ctx.drawImage(photo, 0, 0, w, h)
+  return canvas.toDataURL('image/jpeg', 0.92)
+}
+
+/** Foto yang baru diambil, disimpan untuk editor; refresh tidak boleh mengosongkan hasil. */
 export function SessionProvider({ children }: { children: ReactNode }) {
+  const [initial] = useState<StoredSession | null>(readStored)
   const [photos, setPhotos] = useState<PhotoSource[]>([])
-  const [footer, setFooter] = useState('')
+  const [footer, setFooter] = useState(initial?.footer ?? '')
+  const [restoring, setRestoring] = useState(Boolean(initial?.photos.length))
+
+  useEffect(() => {
+    if (!initial?.photos.length) {
+      setRestoring(false)
+      return
+    }
+    setRestoring(true)
+    let cancelled = false
+    Promise.all(initial.photos.map((src) => new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image()
+      img.onload = () => resolve(img)
+      img.onerror = () => reject(new Error('Could not restore photo'))
+      img.src = src
+    }))).then((restored) => {
+      if (!cancelled) setPhotos(restored)
+    }).catch(() => {
+      if (!cancelled) setPhotos([])
+    }).finally(() => {
+      if (!cancelled) setRestoring(false)
+    })
+    return () => { cancelled = true }
+  }, [initial])
+
   const setSession = useCallback((p: PhotoSource[], f: string) => {
+    setRestoring(false)
     setPhotos(p)
     setFooter(f)
+    try {
+      const stored: StoredSession = { photos: p.map(photoToDataUrl).filter(Boolean), footer: f }
+      sessionStorage.setItem(KEY, JSON.stringify(stored))
+    } catch {
+      // Browser storage penuh atau tidak tersedia: tetap pertahankan foto di memori.
+    }
   }, [])
-  const clear = useCallback(() => setPhotos([]), [])
-  const value = useMemo(() => ({ photos, footer, setSession, clear }), [photos, footer, setSession, clear])
+
+  const clear = useCallback(() => {
+    setPhotos([])
+    setFooter('')
+    try { sessionStorage.removeItem(KEY) } catch { /* abaikan */ }
+  }, [])
+
+  const value = useMemo(() => ({ photos, footer, restoring, setSession, clear }), [photos, footer, restoring, setSession, clear])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
