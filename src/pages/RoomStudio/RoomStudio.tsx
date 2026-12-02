@@ -37,10 +37,24 @@ export default function RoomStudio() {
 
   useEffect(() => {
     if (!configured) return
-    ensureUser().then(() => setReady(true)).catch((e) => setFatal(friendlyError(e)))
+    let cancelled = false
+    let timer: number | undefined
+    Promise.race([
+      ensureUser(),
+      new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(new Error('room_request_timeout')), 12000)
+      }),
+    ]).then(() => {
+      if (!cancelled) setReady(true)
+    }).catch((e) => {
+      if (!cancelled) setFatal(friendlyError(e))
+    }).finally(() => {
+      if (timer) window.clearTimeout(timer)
+    })
+    return () => { cancelled = true }
   }, [configured, ensureUser])
 
-  const { room, participants, loading, notMember, refresh, isHost, userId } = useRoom(ready ? code : undefined)
+  const { room, participants, loading, notMember, error: roomError, refresh, isHost, userId } = useRoom(ready ? code : undefined)
   const deviceId = useMemo(() => { try { return sessionStorage.getItem(DEVICE_KEY) ?? undefined } catch { return undefined } }, [])
   const lk = useLiveKit(room?.id, deviceId)
 
@@ -184,13 +198,19 @@ export default function RoomStudio() {
       .subscribe()
     const poll = setInterval(async () => {
       try { const s = await getLatestSession(roomId); if (s) void maybeRun(s) } catch { /* coba lagi nanti */ }
-    }, 2000)
+    }, 500)
     return () => { clearInterval(poll); void client.removeChannel(ch) }
   }, [roomId, ready, maybeRun])
 
   if (!configured) return <NotConfigured what="Room" />
   if (fatal) return <section className="page-narrow"><h1 className="display">Room</h1><p className="notice" role="alert">{fatal}</p><Link to="/ldr" className="btn btn-ghost">Back</Link></section>
-  if (!ready || loading || !room) return <section className="page-narrow"><h1 className="display">Opening room…</h1></section>
+  if (!ready || loading || !room) return (
+    <section className="page-narrow">
+      <h1 className="display">Opening room…</h1>
+      {roomError && <p className="notice" role="alert">{roomError}</p>}
+      {roomError && <button type="button" className="btn btn-primary" onClick={() => void refresh()}>Retry</button>}
+    </section>
+  )
 
   const expired = room.status === 'expired' || new Date(room.expires_at).getTime() < Date.now()
   if (expired) {
@@ -353,6 +373,7 @@ export default function RoomStudio() {
           </>
         )}
         {notice && <p className="notice" role="status">{notice}</p>}
+        {roomError && <p className="notice" role="alert">{friendlyError(roomError)}</p>}
         <Link to="/ldr" className="text-link leave"><LogOut size={14} /> Leave room</Link>
       </aside>
     </section>

@@ -166,7 +166,7 @@ begin
     where room_id = p_room_id and status = 'countdown' and created_at > now() - interval '3 minutes'
   ) then raise exception 'session_in_progress'; end if;
   insert into public.booth_sessions (room_id, started_by, scheduled_at, shots, timer_seconds)
-  values (p_room_id, auth.uid(), clock_timestamp() + interval '6 seconds', v_room.shots, v_room.timer_seconds)
+  values (p_room_id, auth.uid(), clock_timestamp() + interval '3 seconds', v_room.shots, v_room.timer_seconds)
   returning * into v_session;
   update public.rooms set status = 'active' where id = p_room_id;
   return v_session;

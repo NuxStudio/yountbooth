@@ -10,17 +10,23 @@ export function useRoom(code: string | undefined) {
   const [participants, setParticipants] = useState<Participant[]>([])
   const [loading, setLoading] = useState(true)
   const [notMember, setNotMember] = useState(false)
+  const [error, setError] = useState('')
 
   const refresh = useCallback(async () => {
     if (!code || !user) return
     try {
-      const r = await getRoomByCode(code)
+      const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('room_request_timeout')), 8000))
+      const r = await Promise.race([getRoomByCode(code), timeout])
       if (!r) { setNotMember(true); return }
       setNotMember(false)
       setRoom(r)
-      setParticipants(await listParticipants(r.id))
+      setParticipants(await Promise.race([
+        listParticipants(r.id),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('room_request_timeout')), 8000)),
+      ]))
+      setError('')
     } catch {
-      /* jaringan putus sesaat: polling berikutnya mencoba lagi */
+      setError('Failed to load room data. Please retry.')
     } finally {
       setLoading(false)
     }
@@ -29,7 +35,7 @@ export function useRoom(code: string | undefined) {
   useEffect(() => { void refresh() }, [refresh])
 
   useEffect(() => {
-    const t = setInterval(() => void refresh(), 5000)
+    const t = setInterval(() => void refresh(), 1500)
     return () => clearInterval(t)
   }, [refresh])
 
@@ -44,5 +50,5 @@ export function useRoom(code: string | undefined) {
     return () => { void supabase?.removeChannel(ch) }
   }, [roomId, refresh])
 
-  return { room, participants, loading, notMember, refresh, isHost: Boolean(room && user && room.host_id === user.id), userId: user?.id }
+  return { room, participants, loading, notMember, error, refresh, isHost: Boolean(room && user && room.host_id === user.id), userId: user?.id }
 }

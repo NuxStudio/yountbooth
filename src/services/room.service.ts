@@ -27,7 +27,7 @@ export interface BoothSession {
 }
 
 /** Jeda antara foto yang diambil dan hitung mundur foto berikutnya (ms). Harus sama di semua klien. */
-export const GAP_MS = 1500
+export const GAP_MS = 700
 
 const MESSAGES: Record<string, string> = {
   room_not_found: 'That room code does not exist. Check the code and try again.',
