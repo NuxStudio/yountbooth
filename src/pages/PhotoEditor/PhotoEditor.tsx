@@ -179,10 +179,12 @@ export default function PhotoEditor() {
     if (!found) { setSelId(null); return }
     setSelId(found.id)
     drag.current = { id: found.id, dx: found.x - x, dy: found.y - y }
+    e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
   }
   const onMove = (e: RPointerEvent<HTMLCanvasElement>) => {
     if (!drag.current) return
+    e.preventDefault()
     const { x, y } = toStrip(e)
     patchOverlay(drag.current.id, { x: x + drag.current.dx, y: y + drag.current.dy })
   }
