@@ -36,6 +36,7 @@ const MESSAGES: Record<string, string> = {
   not_host: 'Only the host can do that.',
   session_in_progress: 'A session is already running.',
   not_authenticated: 'Please try again in a moment.',
+  room_request_timeout: 'The room server did not respond. Check your internet connection, then try again.',
 }
 
 export function friendlyError(e: unknown): string {

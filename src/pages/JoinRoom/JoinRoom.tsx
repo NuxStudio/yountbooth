@@ -23,17 +23,31 @@ export default function JoinRoom() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    if (busy) return
     setBusy(true)
     setError('')
+    let timeoutId: number | undefined
     try {
-      await ensureUser()
-      const room = await joinRoom(code, name.trim() || 'Guest')
+      await Promise.race([
+        ensureUser(),
+        new Promise<never>((_, reject) => {
+          timeoutId = window.setTimeout(() => reject(new Error('room_request_timeout')), 20000)
+        }),
+      ])
+      const room = await Promise.race([
+        joinRoom(code, name.trim() || 'Guest'),
+        new Promise<never>((_, reject) => {
+          timeoutId = window.setTimeout(() => reject(new Error('room_request_timeout')), 20000)
+        }),
+      ])
       const used = camera.deviceId
       camera.stop() // lepas kamera supaya LiveKit bisa memakainya
       try { if (used) sessionStorage.setItem(DEVICE_KEY, used) } catch { /* abaikan */ }
-      navigate(`/ldr/room/${room.code}`)
+      navigate(`/ldr/room/${room.code}`, { replace: true })
     } catch (err) {
       setError(friendlyError(err))
+    } finally {
+      if (timeoutId) window.clearTimeout(timeoutId)
       setBusy(false)
     }
   }

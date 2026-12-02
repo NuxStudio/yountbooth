@@ -25,14 +25,28 @@ export default function CreateRoom() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    if (busy) return
     setBusy(true)
     setError('')
+    let timeoutId: number | undefined
     try {
-      await ensureUser()
-      const room = await createRoom({ templateId, shots, timer, look, max, name: name.trim() || 'Host' })
-      navigate(`/ldr/room/${room.code}`)
+      await Promise.race([
+        ensureUser(),
+        new Promise<never>((_, reject) => {
+          timeoutId = window.setTimeout(() => reject(new Error('room_request_timeout')), 20000)
+        }),
+      ])
+      const room = await Promise.race([
+        createRoom({ templateId, shots, timer, look, max, name: name.trim() || 'Host' }),
+        new Promise<never>((_, reject) => {
+          window.setTimeout(() => reject(new Error('room_request_timeout')), 20000)
+        }),
+      ])
+      navigate(`/ldr/room/${room.code}`, { replace: true })
     } catch (err) {
       setError(friendlyError(err))
+    } finally {
+      if (timeoutId) window.clearTimeout(timeoutId)
       setBusy(false)
     }
   }

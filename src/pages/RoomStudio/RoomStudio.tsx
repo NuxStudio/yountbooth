@@ -213,7 +213,22 @@ export default function RoomStudio() {
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
   const copy = async () => {
-    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { setNotice('Copy failed. Select the link and copy it manually.') }
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      const input = document.createElement('textarea')
+      input.value = link
+      input.style.position = 'fixed'
+      input.style.opacity = '0'
+      document.body.appendChild(input)
+      input.select()
+      document.execCommand('copy')
+      input.remove()
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
   }
   const patch = async (p: Parameters<typeof updateRoom>[1]) => { try { await updateRoom(room.id, p); await refresh() } catch (e) { setNotice(friendlyError(e)) } }
   const start = async () => {
@@ -273,7 +288,19 @@ export default function RoomStudio() {
             <button type="button" className="btn btn-cream" onClick={copy}><Copy size={16} /> {copied ? 'Copied' : 'Copy link'}</button>
             <a className="btn btn-ghost" href={`https://wa.me/?text=${encodeURIComponent(`Join my YountBooth room: ${link}`)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> WhatsApp</a>
           </div>
-          <span className="muted small">Room code {room.code}</span>
+          <div className="room-code-row">
+            <span className="muted small">Room code</span>
+            <strong className="room-code">{room.code}</strong>
+            <button type="button" className="chip" onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(room.code)
+                setCopied(true)
+                setTimeout(() => setCopied(false), 2000)
+              } catch {
+                setNotice(`Room code: ${room.code}`)
+              }
+            }}>{copied ? 'Copied!' : 'Copy code'}</button>
+          </div>
         </div>
 
         <div className="field">
