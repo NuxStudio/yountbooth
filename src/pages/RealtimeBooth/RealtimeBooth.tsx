@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Camera, Download, FlipHorizontal, ImagePlus, RotateCcw, SwitchCamera, X } from 'lucide-react'
 import TemplateCanvas from '@/components/templates/TemplateCanvas'
@@ -39,6 +39,7 @@ export default function RealtimeBooth() {
   const { play } = useSound()
   const { selected, select } = useSelectedTemplate()
   const session = usePhotoSession()
+  const navigate = useNavigate()
   const tpl = selected ?? getTemplate('seoul-diary')!
 
   const [phase, setPhase] = useState<'setup' | 'result'>('setup')
@@ -199,12 +200,14 @@ export default function RealtimeBooth() {
             <button type="button" className="btn btn-ghost" onClick={retake}>
               <RotateCcw size={16} /> Retake all photos
             </button>
-            <Link
-              to="/editor"
-              state={{ photos, footer }}
+            <button
+              type="button"
               className="btn btn-cream"
-              onClick={() => session.setSession(photos, footer)}
-            >Edit and decorate</Link>
+              onClick={() => {
+                session.setSession(photos, footer)
+                window.setTimeout(() => navigate('/editor'), 0)
+              }}
+            >Edit and decorate</button>
             <Link to="/templates" className="text-link">Browse all templates</Link>
             {notice && <p className="notice" role="alert">{notice}</p>}
           </div>

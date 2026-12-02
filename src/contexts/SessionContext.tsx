@@ -5,6 +5,7 @@ interface SessionState {
   photos: PhotoSource[]
   footer: string
   restoring: boolean
+  ready: boolean
   setSession: (photos: PhotoSource[], footer: string) => void
   clear: () => void
 }
@@ -41,10 +42,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [photos, setPhotos] = useState<PhotoSource[]>([])
   const [footer, setFooter] = useState(initial?.footer ?? '')
   const [restoring, setRestoring] = useState(Boolean(initial?.photos.length))
+  const [ready, setReady] = useState(!initial?.photos.length)
 
   useEffect(() => {
     if (!initial?.photos.length) {
       setRestoring(false)
+      setReady(true)
       return
     }
     setRestoring(true)
@@ -59,13 +62,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }).catch(() => {
       if (!cancelled) setPhotos([])
     }).finally(() => {
-      if (!cancelled) setRestoring(false)
+      if (!cancelled) {
+        setRestoring(false)
+        setReady(true)
+      }
     })
     return () => { cancelled = true }
   }, [initial])
 
   const setSession = useCallback((p: PhotoSource[], f: string) => {
     setRestoring(false)
+    setReady(true)
     setPhotos(p)
     setFooter(f)
     try {
@@ -79,10 +86,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => {
     setPhotos([])
     setFooter('')
+    setRestoring(false)
+    setReady(true)
     try { sessionStorage.removeItem(KEY) } catch { /* abaikan */ }
   }, [])
 
-  const value = useMemo(() => ({ photos, footer, restoring, setSession, clear }), [photos, footer, restoring, setSession, clear])
+  const value = useMemo(() => ({ photos, footer, restoring, ready, setSession, clear }), [photos, footer, restoring, ready, setSession, clear])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
