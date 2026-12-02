@@ -15,6 +15,7 @@ export function useLiveKit(roomId: string | undefined, deviceId?: string) {
   const [status, setStatus] = useState<LKStatus>('idle')
   const [error, setError] = useState('')
   const [cameraError, setCameraError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const device = useRef(deviceId)
   device.current = deviceId
 
@@ -56,7 +57,9 @@ export function useLiveKit(roomId: string | undefined, deviceId?: string) {
       cancelled = true
       void room.disconnect()
     }
-  }, [roomId])
+  }, [roomId, attempt])
 
-  return { participants, status, error, cameraError }
+  const retry = () => setAttempt((v) => v + 1)
+
+  return { participants, status, error, cameraError, retry }
 }

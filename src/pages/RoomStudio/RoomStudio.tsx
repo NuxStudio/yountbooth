@@ -270,7 +270,12 @@ export default function RoomStudio() {
           <strong>{roomState}</strong>
           <span className="muted">{conn}</span>
         </div>
-        {lk.status === 'error' && <p className="notice" role="alert">{lk.error}</p>}
+        {lk.status === 'error' && (
+          <div className="notice" role="alert">
+            <p>{lk.error}</p>
+            <button type="button" className="btn btn-primary" onClick={lk.retry}>Retry video connection</button>
+          </div>
+        )}
         {lk.cameraError && <p className="notice" role="alert">{lk.cameraError}</p>}
 
         <div className="tiles-wrap">
