@@ -105,7 +105,7 @@ export default function Home() {
         <Link to="/about" className="text-link">Read more</Link>
       </section>
 
-      <section className="donation" aria-labelledby="donation-title">
+      <section id="donation" className="donation" aria-labelledby="donation-title">
         <div className="donation-card">
           <div className="donation-copy">
             <span className="donation-kicker">Dukung YountBooth</span>
