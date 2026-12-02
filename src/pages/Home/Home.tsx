@@ -5,6 +5,7 @@ import BoothIllustration from '@/components/common/BoothIllustration'
 import TemplateCanvas from '@/components/templates/TemplateCanvas'
 import { getTemplate } from '@/templates'
 import type { TemplateConfig } from '@/types/template'
+import { downloadBlob } from '@/engine/exportImage'
 
 const featuredIds = ['seoul-diary', 'cherry-crush', 'old-cinema', 'two-hearts']
 const featuredTemplates = featuredIds.map(getTemplate).filter((t): t is TemplateConfig => Boolean(t))
@@ -24,6 +25,16 @@ export default function Home() {
     5000: 'Cukup untuk satu senyum kecil yang membantu YountBooth tetap tersenyum ✨',
     10000: 'Terima kasih sudah membantu YountBooth tumbuh dan menyimpan lebih banyak kenangan 🤍',
     25000: 'Kebaikanmu membantu kami membuat fitur baru yang lebih seru dan cantik 🎀',
+  }
+
+  const downloadQris = async () => {
+    try {
+      const response = await fetch('https://files.catbox.moe/zq80vu.jpg')
+      if (!response.ok) throw new Error('QRIS download failed')
+      downloadBlob(await response.blob(), 'YountBooth-QRIS.jpg')
+    } catch {
+      window.open('https://files.catbox.moe/zq80vu.jpg', '_blank', 'noopener,noreferrer')
+    }
   }
 
   return (
@@ -130,7 +141,7 @@ export default function Home() {
             <a href="https://files.catbox.moe/zq80vu.jpg" target="_blank" rel="noopener noreferrer" aria-label="Open QRIS image in full size">
               <img src="https://files.catbox.moe/zq80vu.jpg" alt="QRIS donation YountBooth" />
             </a>
-            <a className="donation-download" href="https://files.catbox.moe/zq80vu.jpg" download="YountBooth-QRIS.jpg" target="_blank" rel="noopener noreferrer">Download QRIS</a>
+            <button type="button" className="donation-download" onClick={() => void downloadQris()}>Download QRIS</button>
             <span>Pindai atau unduh QRIS untuk mendukung YountBooth</span>
           </div>
         </div>
