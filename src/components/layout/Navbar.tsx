@@ -9,6 +9,7 @@ const links = [
   { to: '/ldr', label: 'LDR Booth' },
   { to: '/templates', label: 'Templates' },
   { to: '/gallery', label: 'My Gallery' },
+  { to: '/#donation', label: 'Donate' },
   { to: '/about', label: 'About' },
 ]
 

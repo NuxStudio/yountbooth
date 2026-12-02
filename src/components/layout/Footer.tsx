@@ -12,6 +12,7 @@ export default function Footer() {
         <Link to="/ldr">LDR Booth</Link>
         <Link to="/templates">Templates</Link>
         <Link to="/gallery">My Gallery</Link>
+        <Link to="/#donation">Donate</Link>
         <Link to="/about">About</Link>
       </nav>
       <p className="muted-light small">© {new Date().getFullYear()} YountBooth · Created by IbnuStudio</p>

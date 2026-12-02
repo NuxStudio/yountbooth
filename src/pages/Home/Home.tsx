@@ -127,8 +127,11 @@ export default function Home() {
             <p className="donation-note">Tidak ada nominal yang terlalu kecil. Yang penting, diberikan dengan tulus. 🤍</p>
           </div>
           <div className="donation-qr">
-            <img src="https://files.catbox.moe/zq80vu.jpg" alt="QRIS donation YountBooth" />
-            <span>Pindai QRIS untuk mendukung YountBooth</span>
+            <a href="https://files.catbox.moe/zq80vu.jpg" target="_blank" rel="noopener noreferrer" aria-label="Open QRIS image in full size">
+              <img src="https://files.catbox.moe/zq80vu.jpg" alt="QRIS donation YountBooth" />
+            </a>
+            <a className="donation-download" href="https://files.catbox.moe/zq80vu.jpg" download="YountBooth-QRIS.jpg" target="_blank" rel="noopener noreferrer">Download QRIS</a>
+            <span>Pindai atau unduh QRIS untuk mendukung YountBooth</span>
           </div>
         </div>
       </section>
