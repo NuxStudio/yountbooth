@@ -261,3 +261,14 @@ create policy room_obj_read on storage.objects for select to authenticated
   using (bucket_id = 'room-photos' and public.is_room_member(((storage.foldername(name))[1])::uuid));
 create policy room_obj_insert on storage.objects for insert to authenticated
   with check (bucket_id = 'room-photos' and public.is_room_member(((storage.foldername(name))[1])::uuid));
+
+-- Izin tabel untuk klien terautentikasi, termasuk sesi anonymous yang dipakai fitur LDR.
+-- Kebijakan RLS tetap membatasi baris yang boleh dibaca atau diubah.
+grant usage on schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.rooms to authenticated;
+grant select, insert, update, delete on public.room_participants to authenticated;
+grant select, insert, update, delete on public.booth_sessions to authenticated;
+grant select, insert, update, delete on public.photo_results to authenticated;
+grant select, insert, update, delete on public.user_favorites to authenticated;
