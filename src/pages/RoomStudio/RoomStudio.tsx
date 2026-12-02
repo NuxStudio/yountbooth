@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Copy, Download, LogOut, MessageCircle, Play } from 'lucide-react'
 import NotConfigured from '@/components/room/NotConfigured'
@@ -54,7 +54,9 @@ export default function RoomStudio() {
     return () => { cancelled = true }
   }, [configured, ensureUser])
 
-  const { room, participants, loading, notMember, error: roomError, refresh, isHost, userId } = useRoom(ready ? code : undefined)
+  const location = useLocation()
+  const initialRoom = (location.state as { room?: import('@/services/room.service').Room } | null)?.room
+  const { room, participants, loading, notMember, error: roomError, refresh, isHost, userId } = useRoom(ready ? code : undefined, initialRoom)
   const deviceId = useMemo(() => { try { return sessionStorage.getItem(DEVICE_KEY) ?? undefined } catch { return undefined } }, [])
   const lk = useLiveKit(room?.id, deviceId)
 

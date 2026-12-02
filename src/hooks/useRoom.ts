@@ -4,11 +4,11 @@ import { getRoomByCode, listParticipants, type Participant, type Room } from '@/
 import { supabase } from '@/services/supabase'
 
 /** Memuat room + peserta, lalu menjaganya tetap segar lewat Supabase Realtime dan polling cadangan 5 detik. */
-export function useRoom(code: string | undefined) {
+export function useRoom(code: string | undefined, initialRoom?: Room | null) {
   const { user } = useAuth()
-  const [room, setRoom] = useState<Room | null>(null)
+  const [room, setRoom] = useState<Room | null>(initialRoom ?? null)
   const [participants, setParticipants] = useState<Participant[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialRoom)
   const [notMember, setNotMember] = useState(false)
   const [error, setError] = useState('')
 

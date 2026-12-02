@@ -43,7 +43,7 @@ export default function JoinRoom() {
       const used = camera.deviceId
       camera.stop() // lepas kamera supaya LiveKit bisa memakainya
       try { if (used) sessionStorage.setItem(DEVICE_KEY, used) } catch { /* abaikan */ }
-      navigate(`/ldr/room/${room.code}`, { replace: true })
+      navigate(`/ldr/room/${room.code}`, { replace: true, state: { room } })
     } catch (err) {
       setError(friendlyError(err))
     } finally {

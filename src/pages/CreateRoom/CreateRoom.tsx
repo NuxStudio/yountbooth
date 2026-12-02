@@ -42,7 +42,7 @@ export default function CreateRoom() {
           window.setTimeout(() => reject(new Error('room_request_timeout')), 20000)
         }),
       ])
-      navigate(`/ldr/room/${room.code}`, { replace: true })
+      navigate(`/ldr/room/${room.code}`, { replace: true, state: { room } })
     } catch (err) {
       setError(friendlyError(err))
     } finally {
