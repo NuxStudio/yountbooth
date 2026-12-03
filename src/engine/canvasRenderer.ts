@@ -356,11 +356,15 @@ export function renderStrip(canvas: HTMLCanvasElement, tpl: TemplateConfig, opts
       c.fillText(o.text, 0, 0)
     } else if (o.kind === 'image' && o.src) {
       const img = overlayImageCache.get(o.src)
-      if (img?.complete && img.naturalWidth) {
-        const scale = Math.min(o.size / img.naturalWidth, o.size / img.naturalHeight)
-        const w = img.naturalWidth * scale
-        const h = img.naturalHeight * scale
-        c.drawImage(img, -w / 2, -h / 2, w, h)
+      if (img) {
+        const iw = 'naturalWidth' in img ? img.naturalWidth : img.width
+        const ih = 'naturalHeight' in img ? img.naturalHeight : img.height
+        if (iw && ih) {
+          const scale = Math.min(o.size / iw, o.size / ih)
+          const w = iw * scale
+          const h = ih * scale
+          c.drawImage(img, -w / 2, -h / 2, w, h)
+        }
       }
     }
     c.restore()
@@ -385,17 +389,79 @@ export async function loadTemplateFonts(): Promise<void> {
   }
 }
 
-const overlayImageCache = new Map<string, HTMLImageElement>()
+const overlayImageCache = new Map<string, HTMLImageElement | HTMLCanvasElement>()
+
+function removeStickerBackground(image: HTMLImageElement): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return canvas
+  ctx.drawImage(image, 0, 0)
+
+  try {
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    const pixels = data.data
+    let hasAlpha = false
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] < 250) { hasAlpha = true; break }
+    }
+
+    if (!hasAlpha) {
+      const w = canvas.width
+      const h = canvas.height
+      const samples = [0, w - 1, (h - 1) * w, h * w - 1]
+      let r = 0, g = 0, b = 0
+      for (const index of samples) {
+        const p = index * 4
+        r += pixels[p]; g += pixels[p + 1]; b += pixels[p + 2]
+      }
+      r = Math.round(r / samples.length); g = Math.round(g / samples.length); b = Math.round(b / samples.length)
+
+      const matches = (p: number) => {
+        return Math.abs(pixels[p] - r) + Math.abs(pixels[p + 1] - g) + Math.abs(pixels[p + 2] - b) < 95
+      }
+      const seen = new Uint8Array(w * h)
+      const queue = new Int32Array(w * h)
+      let head = 0
+      let tail = 0
+      const addEdge = (x: number, y: number) => {
+        const index = y * w + x
+        if (!seen[index]) { seen[index] = 1; queue[tail++] = index }
+      }
+      for (let x = 0; x < w; x++) { addEdge(x, 0); addEdge(x, h - 1) }
+      for (let y = 0; y < h; y++) { addEdge(0, y); addEdge(w - 1, y) }
+
+      while (head < tail) {
+        const index = queue[head++]
+        const p = index * 4
+        if (!matches(p)) continue
+        pixels[p + 3] = 0
+        const x = index % w
+        const y = Math.floor(index / w)
+        if (x > 0 && !seen[index - 1]) { seen[index - 1] = 1; queue[tail++] = index - 1 }
+        if (x + 1 < w && !seen[index + 1]) { seen[index + 1] = 1; queue[tail++] = index + 1 }
+        if (y > 0 && !seen[index - w]) { seen[index - w] = 1; queue[tail++] = index - w }
+        if (y + 1 < h && !seen[index + w]) { seen[index + w] = 1; queue[tail++] = index + w }
+      }
+    }
+    ctx.putImageData(data, 0, 0)
+  } catch {
+    // Leave the original image if the host blocks pixel access.
+  }
+  return canvas
+}
 
 export function loadOverlayImages(overlays: Overlay[] = []): Promise<void> {
   const sources = [...new Set(overlays.filter((o) => o.kind === 'image' && o.src).map((o) => o.src!))]
   return Promise.all(sources.map((src) => new Promise<void>((resolve) => {
     const cached = overlayImageCache.get(src)
-    if (cached?.complete) { resolve(); return }
+    if (cached) { resolve(); return }
     const image = new Image()
     image.crossOrigin = 'anonymous'
-    overlayImageCache.set(src, image)
     image.onload = () => {
+      const processed = removeStickerBackground(image)
+      overlayImageCache.set(src, processed)
       document.dispatchEvent(new CustomEvent('yountbooth:overlay-loaded'))
       resolve()
     }

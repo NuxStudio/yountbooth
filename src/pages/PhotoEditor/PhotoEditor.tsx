@@ -8,9 +8,10 @@ import { usePhotoSession } from '@/contexts/SessionContext'
 import { useSelectedTemplate } from '@/contexts/TemplateContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { saveStrip } from '@/services/photo.service'
-import { allTemplates, categories, getTemplate } from '@/templates'
-import { CATEGORY_LABELS, type BorderStyle, type FontKey, type Overlay, type Pattern, type TemplateConfig } from '@/types/template'
+import { allTemplates, getTemplate } from '@/templates'
+import { type BorderStyle, type FontKey, type Overlay, type Pattern, type TemplateConfig } from '@/types/template'
 import type { PhotoSource } from '@/engine/canvasRenderer'
+import TemplateCanvas from '@/components/templates/TemplateCanvas'
 
 type Tab = 'look' | 'adjust' | 'frame' | 'stickers' | 'photo'
 const TABS: { key: Tab; label: string }[] = [
@@ -252,15 +253,23 @@ export default function PhotoEditor() {
 
         {tab === 'frame' && (
           <div className="stack">
-            <label className="field"><span>Template</span>
-              <select value={base.id} onChange={(e) => { select(e.target.value); setOv({}) }}>
-                {categories.map((c) => (
-                  <optgroup key={c} label={CATEGORY_LABELS[c]}>
-                    {allTemplates.filter((t) => t.category === c).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                  </optgroup>
+            <div className="field"><span>Template</span>
+              <div className="template-picker" role="listbox" aria-label="Choose a template">
+                {allTemplates.map((template) => (
+                  <button
+                    key={template.id}
+                    type="button"
+                    role="option"
+                    aria-selected={base.id === template.id}
+                    aria-label={template.name}
+                    className={`template-option ${base.id === template.id ? 'is-on' : ''}`}
+                    onClick={() => { select(template.id); setOv({}) }}
+                  >
+                    <TemplateCanvas template={template} count={count} scale={0.25} />
+                  </button>
                 ))}
-              </select>
-            </label>
+              </div>
+            </div>
             <label className="field"><span>Title</span><input type="text" maxLength={40} value={tpl.title} onChange={(e) => patchOv({ title: e.target.value })} /></label>
             <label className="field"><span>Caption</span><input type="text" maxLength={60} value={tpl.caption} onChange={(e) => patchOv({ caption: e.target.value })} /></label>
             <label className="field"><span>Name (shown with the date)</span><input type="text" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} /></label>

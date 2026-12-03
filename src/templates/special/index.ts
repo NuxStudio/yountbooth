@@ -24,4 +24,28 @@ export const special = [
     title: 'Summer Memories', caption: 'salty hair, golden hours', font: 'script', layout: 'polaroid', border: 'scallop',
     pattern: 'stripes', deco: ['flower', 'star', 'cloud'],
   }),
+  tpl('postal-romance', 'Postal Romance', 'special', ['#F2E7CF', '#244E78', '#C3424F', '#D8C7A3'], {
+    title: 'LOVE LETTER', caption: 'sealed with a kiss', font: 'impact', layout: 'strip', border: 'dashed', pattern: 'lines',
+    deco: ['heart', 'sparkle', 'doodle'], decoCount: 24, radius: 2, tags: ['featured', 'new'],
+  }),
+  tpl('valentine-darkroom', 'Valentine Darkroom', 'special', ['#28131A', '#F7E8D8', '#C41E3A', '#511826'], {
+    title: 'YOU & ME', caption: 'favorite moments', font: 'script', layout: 'strip', border: 'double', pattern: 'lines',
+    deco: ['heart', 'flower', 'star'], decoCount: 26, radius: 10, titlePos: 'bottom', tags: ['featured'],
+  }),
+  tpl('camera-love', 'Camera Love', 'special', ['#FAF4E8', '#262126', '#B52135', '#E3D2B8'], {
+    title: 'FAVORITE PERSON', caption: 'caught in love', font: 'hand', layout: 'strip', border: 'solid', pattern: 'dots',
+    deco: ['heart', 'smiley', 'sparkle'], decoCount: 20, radius: 12, tags: ['featured', 'popular'],
+  }),
+  tpl('airmail-night', 'Airmail Night', 'special', ['#EDE3C8', '#1E4E7A', '#B52B3C', '#C8B88F'], {
+    title: 'AIR MAIL', caption: 'sent with love', font: 'impact', layout: 'strip', border: 'double', pattern: 'stripes',
+    deco: ['star', 'doodle', 'heart'], decoCount: 18, radius: 3, tags: ['new'],
+  }),
+  tpl('crimson-journal', 'Crimson Journal', 'special', ['#4A1018', '#FFF1DC', '#D9A9A2', '#21070A'], {
+    title: 'MY LITTLE STORY', caption: 'written in red', font: 'script', layout: 'grid', border: 'scallop', pattern: 'lines',
+    deco: ['heart', 'flower', 'leaf'], decoCount: 22, radius: 14, tags: ['popular'],
+  }),
+  tpl('cherish-film', 'Cherish Film', 'special', ['#ECE7DC', '#7B1E2B', '#D33F55', '#BFC0BB'], {
+    title: 'CHERISH', caption: 'the little things', font: 'type', layout: 'strip', border: 'film', pattern: 'checker',
+    deco: ['heart', 'sparkle', 'flower'], decoCount: 16, radius: 6, tags: ['new'],
+  }),
 ]

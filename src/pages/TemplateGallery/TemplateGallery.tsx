@@ -93,7 +93,7 @@ export default function TemplateGallery() {
                 <TemplateCanvas template={t} scale={0.4} />
               </button>
               <div className="tpl-meta">
-                <div>
+                <div className="tpl-meta-label">
                   <strong>{t.name}</strong>
                   <span>{CATEGORY_LABELS[t.category]}{selected?.id === t.id ? ' · selected' : ''}</span>
                 </div>

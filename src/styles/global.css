@@ -138,6 +138,15 @@ a { color: inherit; }
 @media (max-width: 960px) { .tpl-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 460px) { .tpl-grid { gap: 14px; } .tpl-open { padding: 10px; } }
 
+/* Visual template choices */
+.tpl-meta-label { display: none; }
+.template-picker { display: grid; grid-template-columns: repeat(3, minmax(70px, 1fr)); gap: 8px; max-height: 310px; overflow-y: auto; padding: 4px; }
+.template-option { min-height: 150px; border: 2px solid transparent; border-radius: 12px; background: var(--dark); padding: 8px; display: grid; place-items: center; cursor: pointer; }
+.template-option canvas { width: 100%; max-height: 134px; object-fit: contain; }
+.template-option.is-on { border-color: var(--cream); box-shadow: 0 0 0 2px var(--cherry); }
+.template-option:hover { border-color: var(--beige); }
+@media (max-width: 520px) { .template-picker { grid-template-columns: repeat(2, minmax(70px, 1fr)); } .template-option { min-height: 130px; } }
+
 .modal-back { position: fixed; inset: 0; z-index: 80; background: rgba(20, 5, 4, .78); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
 .modal { position: relative; background: var(--primary); border: 2px solid var(--cream); border-radius: var(--radius); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 28px; max-width: 860px; width: 100%; max-height: calc(100dvh - 32px); overflow-y: auto; }
 .modal-close { position: absolute; top: 12px; right: 12px; }
