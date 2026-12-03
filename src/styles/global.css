@@ -261,13 +261,6 @@ input[type='text'], input[type='email'], input[type='password'], input[type='sea
 .tpl-open { cursor: default; }
 .btn-row .fav { flex: none; }
 
-/* Emoji picker */
-.emoji-grid { display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); gap: 8px; }
-.emoji-button { min-height: 48px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: rgba(255,255,255,.08); font-size: 28px; line-height: 1; cursor: pointer; transition: transform .12s ease, background .12s ease; }
-.emoji-button:hover { transform: translateY(-2px) scale(1.04); background: rgba(255,255,255,.16); }
-.emoji-button:active { transform: scale(.96); }
-@media (max-width: 520px) { .emoji-grid { grid-template-columns: repeat(4, minmax(44px, 1fr)); } }
-
 /* Room code */
 .room-code-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: 100%; margin-top: 10px; }
 .room-code { color: var(--cream); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(1.1rem, 4vw, 1.5rem); letter-spacing: .16em; text-align: center; }

@@ -354,12 +354,14 @@ export function renderStrip(canvas: HTMLCanvasElement, tpl: TemplateConfig, opts
       c.fillStyle = o.color
       c.font = `700 ${o.size}px ${family}`
       c.fillText(o.text, 0, 0)
-    } else if (o.kind === 'emoji' && o.text) {
-      c.fillStyle = o.color
-      c.textAlign = 'center'
-      c.textBaseline = 'middle'
-      c.font = `${o.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
-      c.fillText(o.text, 0, 0)
+    } else if (o.kind === 'image' && o.src) {
+      const img = overlayImageCache.get(o.src)
+      if (img?.complete && img.naturalWidth) {
+        const scale = Math.min(o.size / img.naturalWidth, o.size / img.naturalHeight)
+        const w = img.naturalWidth * scale
+        const h = img.naturalHeight * scale
+        c.drawImage(img, -w / 2, -h / 2, w, h)
+      }
     }
     c.restore()
   }
@@ -381,4 +383,23 @@ export async function loadTemplateFonts(): Promise<void> {
   } catch {
     /* font cadangan dipakai */
   }
+}
+
+const overlayImageCache = new Map<string, HTMLImageElement>()
+
+export function loadOverlayImages(overlays: Overlay[] = []): Promise<void> {
+  const sources = [...new Set(overlays.filter((o) => o.kind === 'image' && o.src).map((o) => o.src!))]
+  return Promise.all(sources.map((src) => new Promise<void>((resolve) => {
+    const cached = overlayImageCache.get(src)
+    if (cached?.complete) { resolve(); return }
+    const image = new Image()
+    image.crossOrigin = 'anonymous'
+    overlayImageCache.set(src, image)
+    image.onload = () => {
+      document.dispatchEvent(new CustomEvent('yountbooth:overlay-loaded'))
+      resolve()
+    }
+    image.onerror = () => resolve()
+    image.src = src
+  }))).then(() => undefined)
 }

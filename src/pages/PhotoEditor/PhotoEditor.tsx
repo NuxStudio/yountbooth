@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Download, RotateCw, Save, Trash2, Type } from 'lucide-react'
-import { computeGeometry, loadTemplateFonts, renderStrip } from '@/engine/canvasRenderer'
+import { computeGeometry, loadTemplateFonts, loadOverlayImages, renderStrip } from '@/engine/canvasRenderer'
 import { DEFAULT_ADJUST, DEFAULT_CROP, LOOKS, processPhoto, type Adjust, type CropEdit, type LookKey } from '@/engine/filterEngine'
 import { downloadBlob, exportStrip, type ExportFormat } from '@/engine/exportImage'
 import { usePhotoSession } from '@/contexts/SessionContext'
@@ -21,8 +21,11 @@ const STICKERS: { deco: DecoKind; label: string }[] = [
   { deco: 'heart', label: 'Hearts' }, { deco: 'star', label: 'Stars' }, { deco: 'flower', label: 'Flowers' },
   { deco: 'bow', label: 'Bows' }, { deco: 'bunny', label: 'Bunnies' }, { deco: 'bear', label: 'Bears' },
   { deco: 'sparkle', label: 'Sparkles' }, { deco: 'smiley', label: 'Smileys' }, { deco: 'doodle', label: 'Doodles' },
+  { deco: 'chrome-sparkles', label: 'Chrome sparkles' }, { deco: 'chrome-star', label: 'Chrome star' },
+  { deco: 'star-glasses', label: 'Star glasses' }, { deco: 'mustache', label: 'Mustache' },
+  { deco: 'cherries', label: 'Cherries' }, { deco: 'pixel-star', label: 'Pixel star' },
+  { deco: 'chrome-orbit', label: 'Chrome orbit' }, { deco: 'pixel-bow', label: 'Pixel bow' },
 ]
-const EMOJIS = ['🤍','🩷','✨','⭐','🌸','🎀','🧸','🫶','😇','🪽','🍓','🦋','💿','📸','🎞️','😎','🥹','💫','🫧','☁️']
 const BORDERS: BorderStyle[] = ['none', 'solid', 'double', 'dashed', 'dotted', 'scallop', 'film']
 const FONTS: { key: FontKey; label: string }[] = [
   { key: 'display', label: 'Playfair' }, { key: 'script', label: 'Cormorant script' }, { key: 'body', label: 'DM Sans' },
@@ -69,6 +72,7 @@ export default function PhotoEditor() {
   const [overlays, setOverlays] = useState<Overlay[]>([])
   const [selId, setSelId] = useState<string | null>(null)
   const [textDraft, setTextDraft] = useState('')
+  const [imageDraft, setImageDraft] = useState('')
   const [name, setName] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -111,7 +115,10 @@ export default function PhotoEditor() {
     }
     draw()
     void loadTemplateFonts().then(draw)
-    return () => { cancelled = true }
+    void loadOverlayImages(overlays).then(draw)
+    const redraw = () => draw()
+    document.addEventListener('yountbooth:overlay-loaded', redraw)
+    return () => { cancelled = true; document.removeEventListener('yountbooth:overlay-loaded', redraw) }
   }, [tpl, processed, count, footerText, overlays])
 
   useEffect(() => {
@@ -157,10 +164,13 @@ export default function PhotoEditor() {
     setSelId(o.id)
     setTextDraft('')
   }
-  const addEmoji = (emoji: string) => {
-    const o: Overlay = { id: `o${++uid}`, kind: 'emoji', text: emoji, x: geo.width / 2, y: geo.height / 2, size: 44, rot: 0, color: '#ffffff' }
+  const addImageSticker = () => {
+    const src = imageDraft.trim()
+    if (!src) return
+    const o: Overlay = { id: `o${++uid}`, kind: 'image', src, x: geo.width / 2, y: geo.height / 2, size: 80, rot: 0, color: '#ffffff' }
     setOverlays((os) => [...os, o])
     setSelId(o.id)
+    setImageDraft('')
   }
 
   const toStrip = (e: RPointerEvent<HTMLCanvasElement>) => {
@@ -170,9 +180,7 @@ export default function PhotoEditor() {
   const hit = (o: Overlay, x: number, y: number) =>
     o.kind === 'text'
       ? Math.abs(x - o.x) < ((o.text?.length ?? 1) * o.size * 0.32 + 10) && Math.abs(y - o.y) < o.size * 0.75
-      : o.kind === 'emoji'
-        ? Math.hypot(x - o.x, y - o.y) < o.size * 0.9
-        : Math.hypot(x - o.x, y - o.y) < Math.max(o.size * 1.2, 24)
+      : Math.hypot(x - o.x, y - o.y) < Math.max(o.size * 1.2, 24)
   const onDown = (e: RPointerEvent<HTMLCanvasElement>) => {
     const { x, y } = toStrip(e)
     const found = [...overlays].reverse().find((o) => hit(o, x, y))
@@ -292,13 +300,15 @@ export default function PhotoEditor() {
               <input type="text" placeholder="Add text" maxLength={30} value={textDraft} onChange={(e) => setTextDraft(e.target.value)} aria-label="Text to add" />
               <button type="button" className="btn btn-cream" onClick={addText}><Type size={16} /> Add</button>
             </div>
-            <div className="emoji-grid" aria-label="Aesthetic emoji stickers">
-              {EMOJIS.map((emoji) => <button key={emoji} type="button" className="emoji-button" onClick={() => addEmoji(emoji)} aria-label={`Add ${emoji}`}>{emoji}</button>)}
+            <div className="row">
+              <input type="text" placeholder="Sticker image URL" value={imageDraft} onChange={(e) => setImageDraft(e.target.value)} aria-label="Sticker image URL" />
+              <button type="button" className="btn btn-cream" onClick={addImageSticker}>Add image</button>
             </div>
+            <p className="muted small">Gunakan link PNG/WebP transparan agar hasilnya rapi.</p>
             <p className="muted small">Drag stickers and text on the strip to place them.</p>
             {selOverlay ? (
               <div className="stack">
-                <Slider label="Size" value={selOverlay.size} min={12} max={90} onChange={(v) => patchOverlay(selOverlay.id, { size: v })} />
+                <Slider label="Size" value={selOverlay.size} min={12} max={selOverlay.kind === 'image' ? 240 : 90} onChange={(v) => patchOverlay(selOverlay.id, { size: v })} />
                 <Slider label="Rotation" value={Math.round((selOverlay.rot * 180) / Math.PI)} min={-180} max={180} onChange={(v) => patchOverlay(selOverlay.id, { rot: (v * Math.PI) / 180 })} />
                 <div className="row">
                   <label className="colors"><span>Color</span> <input type="color" value={selOverlay.color} onChange={(e) => patchOverlay(selOverlay.id, { color: e.target.value })} /></label>

@@ -1,5 +1,5 @@
 import type { Overlay, TemplateConfig } from '../types/template.ts'
-import { loadTemplateFonts, renderStrip, type PhotoSource } from './canvasRenderer.ts'
+import { loadTemplateFonts, loadOverlayImages, renderStrip, type PhotoSource } from './canvasRenderer.ts'
 
 export type ExportFormat = 'png' | 'jpg'
 
@@ -14,6 +14,7 @@ export interface ExportOptions {
 
 export async function exportStrip(tpl: TemplateConfig, photos: PhotoSource[], o: ExportOptions): Promise<Blob> {
   await loadTemplateFonts()
+  await loadOverlayImages(o.overlays)
   const canvas = document.createElement('canvas')
   renderStrip(canvas, tpl, { photos, count: o.count, footerText: o.footerText, scale: o.scale ?? 2, overlays: o.overlays })
   const mime = o.format === 'png' ? 'image/png' : 'image/jpeg'

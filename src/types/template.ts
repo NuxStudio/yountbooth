@@ -5,6 +5,8 @@ export type Pattern = 'none' | 'dots' | 'stripes' | 'checker' | 'grid' | 'halfto
 export type DecoKind =
   | 'heart' | 'star' | 'flower' | 'bow' | 'bunny' | 'bear' | 'sparkle'
   | 'cloud' | 'candy' | 'leaf' | 'doodle' | 'smiley'
+  | 'chrome-sparkles' | 'chrome-star' | 'star-glasses' | 'mustache'
+  | 'cherries' | 'pixel-star' | 'chrome-orbit' | 'pixel-bow'
 export type FontKey = 'display' | 'script' | 'body' | 'type' | 'impact' | 'hand'
 export type Tag = 'featured' | 'popular' | 'new'
 
@@ -50,9 +52,10 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 /** Stiker atau teks yang diletakkan pengguna di atas strip (koordinat = piksel strip, skala 1). */
 export interface Overlay {
   id: string
-  kind: 'sticker' | 'emoji' | 'text'
+  kind: 'sticker' | 'image' | 'text'
   deco?: DecoKind
   text?: string
+  src?: string
   x: number
   y: number
   size: number
