@@ -48,4 +48,16 @@ export const special = [
     title: 'CHERISH', caption: 'the little things', font: 'type', layout: 'strip', border: 'film', pattern: 'checker',
     deco: ['heart', 'sparkle', 'flower'], decoCount: 16, radius: 6, tags: ['new'],
   }),
+  tpl('lucky-postcard', 'Lucky Postcard', 'special', ['#EADCB7', '#315D78', '#C83B48', '#C8BA91'], {
+    title: 'LUCKY IN LOVE', caption: 'postmarked just for you', font: 'impact', border: 'dashed', pattern: 'lines', deco: ['heart', 'star', 'doodle'], decoCount: 28, radius: 2, tags: ['featured', 'new'],
+  }),
+  tpl('red-cinema', 'Red Cinema', 'special', ['#120B0D', '#F7E7DA', '#C51D33', '#291016'], {
+    title: 'LOVE ON FILM', caption: 'our feature presentation', font: 'type', layout: 'strip', border: 'film', pattern: 'none', deco: ['star', 'heart', 'sparkle'], decoCount: 18, radius: 0, titlePos: 'bottom', tags: ['featured'],
+  }),
+  tpl('bouquet-note', 'Bouquet Note', 'special', ['#F7EDE1', '#9A2838', '#DDA6A7', '#D8C2A8'], {
+    title: 'DEARLY LOVED', caption: 'flowers from the heart', font: 'script', layout: 'grid', border: 'scallop', pattern: 'dots', deco: ['flower', 'heart', 'leaf'], decoCount: 24, radius: 18, tags: ['new'],
+  }),
+  tpl('passport-pics', 'Passport Pictures', 'special', ['#E8EDF0', '#1D2C3A', '#E13C4D', '#C4CDD3'], {
+    title: 'PASS / PIC', caption: 'memory document', font: 'impact', layout: 'strip', border: 'solid', pattern: 'grid', deco: ['star', 'doodle'], decoCount: 14, radius: 1, tags: ['popular'],
+  }),
 ]

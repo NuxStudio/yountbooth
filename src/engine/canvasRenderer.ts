@@ -260,6 +260,53 @@ function drawDecorations(c: CanvasRenderingContext2D, tpl: TemplateConfig, geo: 
   }
 }
 
+function drawDetailedTheme(c: CanvasRenderingContext2D, tpl: TemplateConfig, geo: StripGeometry) {
+  const id = tpl.id
+  c.save()
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+
+  if (id.includes('postal') || id.includes('airmail')) {
+    c.strokeStyle = 'rgba(54,95,135,.55)'; c.lineWidth = 3
+    for (let y = 38; y < geo.height - 30; y += 86) {
+      c.beginPath(); c.moveTo(18, y); c.lineTo(geo.width - 18, y); c.stroke()
+    }
+    c.fillStyle = 'rgba(255,255,255,.82)'; c.strokeStyle = '#d3c39f'; c.lineWidth = 2
+    c.fillRect(18, 18, 70, 82); c.strokeRect(18, 18, 70, 82)
+    c.beginPath(); c.arc(53, 53, 22, 0, Math.PI * 2); c.stroke()
+    c.fillStyle = '#c3424f'; c.font = '700 13px "DM Sans", sans-serif'; c.fillText('AIR', 53, 56)
+    c.strokeStyle = 'rgba(45,45,45,.18)'; c.setLineDash([8, 7])
+    c.beginPath(); c.moveTo(96, 40); c.quadraticCurveTo(geo.width - 35, 58, geo.width - 22, 32); c.stroke()
+    c.setLineDash([])
+  }
+
+  if (id.includes('valentine') || id.includes('crimson')) {
+    c.globalAlpha = .78
+    c.fillStyle = '#f7e8d8'; c.strokeStyle = '#7d1f32'; c.lineWidth = 3
+    const x = geo.width - 74, y = 34
+    c.beginPath(); c.moveTo(x, y + 12); c.bezierCurveTo(x - 38, y - 22, x - 48, y + 34, x, y + 54); c.bezierCurveTo(x + 48, y + 34, x + 38, y - 22, x, y + 12); c.fill(); c.stroke()
+    c.globalAlpha = 1
+    c.fillStyle = 'rgba(255,255,255,.12)'
+    for (let y2 = 130; y2 < geo.height - 100; y2 += 150) c.fillRect(24, y2, geo.width - 48, 2)
+  }
+
+  if (id.includes('camera') || id.includes('cherish')) {
+    c.fillStyle = '#f7f4ec'; c.strokeStyle = '#5e5152'; c.lineWidth = 3
+    c.fillRect(20, 16, geo.width - 40, 58); c.strokeRect(20, 16, geo.width - 40, 58)
+    c.fillStyle = '#242126'; c.beginPath(); c.arc(geo.width * .5, 45, 18, 0, Math.PI * 2); c.fill()
+    c.fillStyle = '#b52135'; c.beginPath(); c.arc(geo.width * .5, 45, 8, 0, Math.PI * 2); c.fill()
+    c.strokeStyle = '#b52135'; c.lineWidth = 4
+    c.beginPath(); c.moveTo(40, geo.height - 55); c.lineTo(geo.width - 40, geo.height - 55); c.stroke()
+  }
+
+  if (id.includes('film') || id.includes('darkroom') || id.includes('cherish')) {
+    c.fillStyle = '#111216'
+    for (let y = 12; y < geo.height; y += 30) { c.beginPath(); c.arc(14, y, 5, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(geo.width - 14, y, 5, 0, Math.PI * 2); c.fill() }
+  }
+
+  c.restore()
+}
+
 /** Menggambar strip foto ke canvas. Thumbnail dan hasil ekspor memakai fungsi yang sama. */
 export function renderStrip(canvas: HTMLCanvasElement, tpl: TemplateConfig, opts: RenderOptions = {}): void {
   const count = opts.count ?? 4
@@ -277,6 +324,7 @@ export function renderStrip(canvas: HTMLCanvasElement, tpl: TemplateConfig, opts
   c.fillRect(0, 0, geo.width, geo.height)
   drawPattern(c, tpl.pattern, geo.width, geo.height, p.accent)
   drawBorder(c, tpl.border, geo.width, geo.height, p.ink, p.accent, p.bg)
+  drawDetailedTheme(c, tpl, geo)
   drawDecorations(c, tpl, geo)
 
   geo.frames.forEach((f, i) => {
