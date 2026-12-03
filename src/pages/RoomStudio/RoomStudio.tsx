@@ -21,6 +21,8 @@ import { supabase } from '@/services/supabase'
 import { allTemplates, categories, getTemplate } from '@/templates'
 import { CATEGORY_LABELS } from '@/types/template'
 import { DEVICE_KEY } from '@/pages/JoinRoom/JoinRoom'
+import { usePhotoSession } from '@/contexts/SessionContext'
+import { useSelectedTemplate } from '@/contexts/TemplateContext'
 
 const POSES = ['', 'Heart hands together', 'Back to back', 'Peace sign', 'Funny faces', 'Lean in close', 'Blow a kiss', 'Wave at each other']
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
@@ -32,6 +34,9 @@ export default function RoomStudio() {
   const navigate = useNavigate()
   const { configured, ensureUser } = useAuth()
   const { play } = useSound()
+  const { setSession } = usePhotoSession()
+  const { select } = useSelectedTemplate()
+
   const [ready, setReady] = useState(false)
   const [fatal, setFatal] = useState('')
 
@@ -300,6 +305,15 @@ export default function RoomStudio() {
               <div className="btn-row">
                 <button type="button" className="btn btn-primary" onClick={() => download('png')} disabled={exporting}><Download size={16} /> PNG</button>
                 <button type="button" className="btn btn-cream" onClick={() => download('jpg')} disabled={exporting}><Download size={16} /> JPG</button>
+                <button
+                  type="button"
+                  className="btn btn-cream"
+                  onClick={() => {
+                    select(tpl.id)
+                    setSession(strip, date)
+                    navigate('/editor')
+                  }}
+                >Edit and decorate</button>
               </div>
               <p className="muted small">Photos stay in this room until it expires. Download yours to keep it.</p>
             </div>
