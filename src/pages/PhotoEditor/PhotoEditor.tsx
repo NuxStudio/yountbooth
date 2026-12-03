@@ -9,7 +9,7 @@ import { useSelectedTemplate } from '@/contexts/TemplateContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { saveStrip } from '@/services/photo.service'
 import { allTemplates, categories, getTemplate } from '@/templates'
-import { CATEGORY_LABELS, type BorderStyle, type DecoKind, type FontKey, type Overlay, type Pattern, type TemplateConfig } from '@/types/template'
+import { CATEGORY_LABELS, type BorderStyle, type FontKey, type Overlay, type Pattern, type TemplateConfig } from '@/types/template'
 import type { PhotoSource } from '@/engine/canvasRenderer'
 
 type Tab = 'look' | 'adjust' | 'frame' | 'stickers' | 'photo'
@@ -17,14 +17,14 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'look', label: 'Look' }, { key: 'adjust', label: 'Adjust' }, { key: 'frame', label: 'Frame' },
   { key: 'stickers', label: 'Stickers & text' }, { key: 'photo', label: 'Crop' },
 ]
-const STICKERS: { deco: DecoKind; label: string }[] = [
-  { deco: 'heart', label: 'Hearts' }, { deco: 'star', label: 'Stars' }, { deco: 'flower', label: 'Flowers' },
-  { deco: 'bow', label: 'Bows' }, { deco: 'bunny', label: 'Bunnies' }, { deco: 'bear', label: 'Bears' },
-  { deco: 'sparkle', label: 'Sparkles' }, { deco: 'smiley', label: 'Smileys' }, { deco: 'doodle', label: 'Doodles' },
-  { deco: 'chrome-sparkles', label: 'Chrome sparkles' }, { deco: 'chrome-star', label: 'Chrome star' },
-  { deco: 'star-glasses', label: 'Star glasses' }, { deco: 'mustache', label: 'Mustache' },
-  { deco: 'cherries', label: 'Cherries' }, { deco: 'pixel-star', label: 'Pixel star' },
-  { deco: 'chrome-orbit', label: 'Chrome orbit' }, { deco: 'pixel-bow', label: 'Pixel bow' },
+const IMAGE_STICKERS = [
+  'https://files.catbox.moe/509tuc.jpg',
+  'https://files.catbox.moe/h6axmb.jpg',
+  'https://files.catbox.moe/1fzg88.jpg',
+  'https://files.catbox.moe/zyw3k7.jpg',
+  'https://files.catbox.moe/ihbud8.jpg',
+  'https://files.catbox.moe/22kk2s.jpg',
+  'https://files.catbox.moe/f9wklv.jpg',
 ]
 const BORDERS: BorderStyle[] = ['none', 'solid', 'double', 'dashed', 'dotted', 'scallop', 'film']
 const FONTS: { key: FontKey; label: string }[] = [
@@ -151,11 +151,6 @@ export default function PhotoEditor() {
   const crop = crops[cropIndex] ?? DEFAULT_CROP
   const selOverlay = overlays.find((o) => o.id === selId)
 
-  const addSticker = (deco: DecoKind) => {
-    const o: Overlay = { id: `o${++uid}`, kind: 'sticker', deco, x: geo.width / 2, y: geo.height / 2, size: 34, rot: 0, color: tpl.palette.accent }
-    setOverlays((os) => [...os, o])
-    setSelId(o.id)
-  }
   const addText = () => {
     const t = textDraft.trim()
     if (!t) return
@@ -164,8 +159,8 @@ export default function PhotoEditor() {
     setSelId(o.id)
     setTextDraft('')
   }
-  const addImageSticker = () => {
-    const src = imageDraft.trim()
+  const addImageSticker = (srcValue = imageDraft) => {
+    const src = srcValue.trim()
     if (!src) return
     const o: Overlay = { id: `o${++uid}`, kind: 'image', src, x: geo.width / 2, y: geo.height / 2, size: 80, rot: 0, color: '#ffffff' }
     setOverlays((os) => [...os, o])
@@ -293,19 +288,23 @@ export default function PhotoEditor() {
 
         {tab === 'stickers' && (
           <div className="stack">
-            <div className="chips">
-              {STICKERS.map((s) => <button key={s.deco} type="button" className="chip" onClick={() => addSticker(s.deco)}>{s.label}</button>)}
-            </div>
             <div className="row">
               <input type="text" placeholder="Add text" maxLength={30} value={textDraft} onChange={(e) => setTextDraft(e.target.value)} aria-label="Text to add" />
               <button type="button" className="btn btn-cream" onClick={addText}><Type size={16} /> Add</button>
             </div>
             <div className="row">
               <input type="text" placeholder="Sticker image URL" value={imageDraft} onChange={(e) => setImageDraft(e.target.value)} aria-label="Sticker image URL" />
-              <button type="button" className="btn btn-cream" onClick={addImageSticker}>Add image</button>
+              <button type="button" className="btn btn-cream" onClick={() => addImageSticker(imageDraft)}>Add image</button>
             </div>
-            <p className="muted small">Gunakan link PNG/WebP transparan agar hasilnya rapi.</p>
+            <p className="muted small">Use a transparent PNG/WebP link for a neat result.</p>
             <p className="muted small">Drag stickers and text on the strip to place them.</p>
+            <div className="image-sticker-grid" aria-label="Sticker choices">
+              {IMAGE_STICKERS.map((src, index) => (
+                <button key={src} type="button" className="image-sticker-button" onClick={() => addImageSticker(src)} aria-label={`Add sticker ${index + 1}`}>
+                  <img src={src} alt="" draggable={false} />
+                </button>
+              ))}
+            </div>
             {selOverlay ? (
               <div className="stack">
                 <Slider label="Size" value={selOverlay.size} min={12} max={selOverlay.kind === 'image' ? 240 : 90} onChange={(v) => patchOverlay(selOverlay.id, { size: v })} />
