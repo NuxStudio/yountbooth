@@ -26,6 +26,9 @@ const IMAGE_STICKERS = [
   'https://files.catbox.moe/ihbud8.jpg',
   'https://files.catbox.moe/22kk2s.jpg',
   'https://files.catbox.moe/f9wklv.jpg',
+  'https://files.catbox.moe/36bv6d.jpg',
+  'https://files.catbox.moe/7my9j2.jpg',
+  'https://files.catbox.moe/dby4z9.jpg',
 ]
 const BORDERS: BorderStyle[] = ['none', 'solid', 'double', 'dashed', 'dotted', 'scallop', 'film']
 const FONTS: { key: FontKey; label: string }[] = [
