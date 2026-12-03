@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Camera, Download, FlipHorizontal, ImagePlus, RotateCcw, SwitchCamera, X } from 'lucide-react'
 import TemplateCanvas from '@/components/templates/TemplateCanvas'
@@ -40,17 +40,19 @@ export default function RealtimeBooth() {
   const { selected, select } = useSelectedTemplate()
   const session = usePhotoSession()
   const navigate = useNavigate()
+  const location = useLocation()
   const tpl = selected ?? getTemplate('seoul-diary')!
 
-  const [phase, setPhase] = useState<'setup' | 'result'>('setup')
+  const restoreResult = (location.state as { restoreRealtimeResult?: boolean } | null)?.restoreRealtimeResult
+  const [phase, setPhase] = useState<'setup' | 'result'>(() => restoreResult && session.photos.length ? 'result' : 'setup')
   const [shotCount, setShotCount] = useState(4)
   const [timer, setTimer] = useState(3)
   const [busy, setBusy] = useState(false)
   const [secs, setSecs] = useState<number | null>(null)
   const [taken, setTaken] = useState(0)
   const [flash, setFlash] = useState(false)
-  const [photos, setPhotos] = useState<PhotoSource[]>([])
-  const [footer, setFooter] = useState('')
+  const [photos, setPhotos] = useState<PhotoSource[]>(() => restoreResult ? session.photos : [])
+  const [footer, setFooter] = useState(() => restoreResult ? session.footer : '')
   const [notice, setNotice] = useState('')
   const [exporting, setExporting] = useState(false)
   const runId = useRef(0)
@@ -205,7 +207,7 @@ export default function RealtimeBooth() {
               className="btn btn-cream"
               onClick={() => {
                 session.setSession(photos, footer)
-                window.setTimeout(() => navigate('/editor'), 0)
+                window.setTimeout(() => navigate('/editor', { state: { backTo: '/real-time', restoreRealtimeResult: true } }), 0)
               }}
             >Edit and decorate</button>
             <Link to="/templates" className="text-link">Browse all templates</Link>

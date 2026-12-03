@@ -34,7 +34,7 @@ export default function RoomStudio() {
   const navigate = useNavigate()
   const { configured, ensureUser } = useAuth()
   const { play } = useSound()
-  const { setSession } = usePhotoSession()
+  const { photos: sessionPhotos, setSession } = usePhotoSession()
   const { select } = useSelectedTemplate()
 
   const [ready, setReady] = useState(false)
@@ -61,15 +61,16 @@ export default function RoomStudio() {
 
   const location = useLocation()
   const initialRoom = (location.state as { room?: import('@/services/room.service').Room } | null)?.room
+  const restoreLdrResult = (location.state as { restoreLdrResult?: boolean } | null)?.restoreLdrResult
   const { room, participants, loading, notMember, error: roomError, refresh, isHost, userId } = useRoom(ready ? code : undefined, initialRoom)
   const deviceId = useMemo(() => { try { return sessionStorage.getItem(DEVICE_KEY) ?? undefined } catch { return undefined } }, [])
   const lk = useLiveKit(room?.id, deviceId)
 
-  const [phase, setPhase] = useState<Phase>('idle')
+  const [phase, setPhase] = useState<Phase>(() => restoreLdrResult && sessionPhotos.length ? 'done' : 'idle')
   const [secs, setSecs] = useState<number | null>(null)
   const [hint, setHint] = useState('')
   const [flash, setFlash] = useState(false)
-  const [strip, setStrip] = useState<HTMLCanvasElement[]>([])
+  const [strip, setStrip] = useState<HTMLCanvasElement[]>(() => restoreLdrResult ? sessionPhotos as HTMLCanvasElement[] : [])
   const [notice, setNotice] = useState('')
   const [copied, setCopied] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -311,7 +312,7 @@ export default function RoomStudio() {
                   onClick={() => {
                     select(tpl.id)
                     setSession(strip, date)
-                    navigate('/editor')
+                    navigate('/editor', { state: { backTo: `/ldr/room/${code}`, restoreLdrResult: true } })
                   }}
                 >Edit and decorate</button>
               </div>

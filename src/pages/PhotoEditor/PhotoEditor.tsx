@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Download, RotateCw, Save, Trash2, Type } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowLeft, Download, RotateCw, Save, Trash2, Type } from 'lucide-react'
 import { computeGeometry, loadTemplateFonts, loadOverlayImages, renderStrip } from '@/engine/canvasRenderer'
 import { DEFAULT_ADJUST, DEFAULT_CROP, LOOKS, processPhoto, type Adjust, type CropEdit, type LookKey } from '@/engine/filterEngine'
 import { downloadBlob, exportStrip, type ExportFormat } from '@/engine/exportImage'
@@ -85,14 +85,28 @@ function Slider({ label, value, min, max, step = 1, onChange }: { label: string;
 }
 
 export default function PhotoEditor() {
+  const navigate = useNavigate()
   const { photos: sessionPhotos, footer: sessionFooter, restoring } = usePhotoSession()
   const { selected, select } = useSelectedTemplate()
   const { user, isAnonymous, configured } = useAuth()
   const base: TemplateConfig = selected ?? getTemplate('seoul-diary')!
 
   const location = useLocation()
-  const navigationPhotos = (location.state as { photos?: PhotoSource[]; footer?: string } | null)?.photos
-  const navigationFooter = (location.state as { photos?: PhotoSource[]; footer?: string } | null)?.footer
+  const editorNavigation = location.state as { photos?: PhotoSource[]; footer?: string; backTo?: string; restoreRealtimeResult?: boolean; restoreLdrResult?: boolean } | null
+  const navigationPhotos = editorNavigation?.photos
+  const navigationFooter = editorNavigation?.footer
+  const backTo = editorNavigation?.backTo
+
+  const returnToBooth = () => {
+    if (!backTo) { navigate(-1); return }
+    navigate(backTo, {
+      state: {
+        restoreRealtimeResult: editorNavigation?.restoreRealtimeResult,
+        restoreLdrResult: editorNavigation?.restoreLdrResult,
+      },
+    })
+  }
+
   const photos = navigationPhotos?.length ? navigationPhotos : sessionPhotos
   const footer = navigationFooter ?? sessionFooter
 
@@ -248,16 +262,23 @@ export default function PhotoEditor() {
 
   return (
     <section className="editor">
+      <button type="button" className="editor-back-btn" onClick={returnToBooth}>
+        <ArrowLeft size={18} /> Back to booth
+      </button>
+
       <div className="editor-preview">
         <canvas ref={canvasRef} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="editor-canvas" aria-label="Photo strip preview. Drag stickers to move them." />
       </div>
 
       <div className="editor-panel">
         <h1 className="display">Photo Editor</h1>
-        <div className="chips tabs" role="tablist">
-          {TABS.map((t) => (
-            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={`chip ${tab === t.key ? 'is-on' : ''}`} onClick={() => setTab(t.key)}>{t.label}</button>
-          ))}
+        <div className="flex gap-4 items-center">
+          <button type="button" className="btn btn-ghost" onClick={() => navigate(-1)}><ArrowLeft size={16} /> Back</button>
+          <div className="chips tabs" role="tablist">
+            {TABS.map((t) => (
+              <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={`chip ${tab === t.key ? 'is-on' : ''}`} onClick={() => setTab(t.key)}>{t.label}</button>
+            ))}
+          </div>
         </div>
 
         {tab === 'look' && (

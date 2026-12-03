@@ -307,3 +307,7 @@ input[type='text'], input[type='email'], input[type='password'], input[type='sea
 /* Background music */
 .music-toggle { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 48px; height: 48px; border: 1.5px solid var(--cream); border-radius: 50%; background: rgba(53,15,12,.94); color: var(--cream); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; }
 .music-toggle:hover { background: var(--cherry); transform: translateY(-2px); }
+
+/* Editor navigation */
+.editor-back-btn { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--beige); border-radius: 999px; background: transparent; color: var(--cream); padding: 8px 14px; font: inherit; cursor: pointer; }
+.editor-back-btn:hover { background: var(--cream); color: var(--primary); }
