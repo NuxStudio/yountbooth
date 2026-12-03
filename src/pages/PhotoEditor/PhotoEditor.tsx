@@ -272,13 +272,10 @@ export default function PhotoEditor() {
 
       <div className="editor-panel">
         <h1 className="display">Photo Editor</h1>
-        <div className="flex gap-4 items-center">
-          <button type="button" className="btn btn-ghost" onClick={() => navigate(-1)}><ArrowLeft size={16} /> Back</button>
-          <div className="chips tabs" role="tablist">
-            {TABS.map((t) => (
-              <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={`chip ${tab === t.key ? 'is-on' : ''}`} onClick={() => setTab(t.key)}>{t.label}</button>
-            ))}
-          </div>
+        <div className="chips tabs" role="tablist">
+          {TABS.map((t) => (
+            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={`chip ${tab === t.key ? 'is-on' : ''}`} onClick={() => setTab(t.key)}>{t.label}</button>
+          ))}
         </div>
 
         {tab === 'look' && (
