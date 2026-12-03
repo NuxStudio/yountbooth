@@ -60,4 +60,28 @@ export const special = [
   tpl('passport-pics', 'Passport Pictures', 'special', ['#E8EDF0', '#1D2C3A', '#E13C4D', '#C4CDD3'], {
     title: 'PASS / PIC', caption: 'memory document', font: 'impact', layout: 'strip', border: 'solid', pattern: 'grid', deco: ['star', 'doodle'], decoCount: 14, radius: 1, tags: ['popular'],
   }),
+  tpl('modern-cream', 'Modern Cream', 'special', ['#FFFDF7', '#26221F', '#C89B73', '#EDE5D7'], {
+    title: 'TODAY', caption: 'a little moment', font: 'display', layout: 'strip', border: 'none', pattern: 'none', deco: [], decoCount: 0, radius: 18, tags: ['featured', 'new'],
+  }),
+  tpl('soft-sand', 'Soft Sand', 'special', ['#F2E8DC', '#3D342C', '#A8785A', '#DDD0BF'], {
+    title: 'THE GOOD DAYS', caption: 'soft smiles, warm hearts', font: 'script', layout: 'grid', border: 'none', pattern: 'none', deco: ['flower'], decoCount: 5, radius: 22, tags: ['popular'],
+  }),
+  tpl('midnight-silk', 'Midnight Silk', 'special', ['#17181D', '#F3EEE6', '#AEB4C5', '#30323A'], {
+    title: 'NIGHT OUT', caption: 'just us', font: 'impact', layout: 'strip', border: 'none', pattern: 'none', deco: ['sparkle'], decoCount: 8, radius: 12, tags: ['featured'],
+  }),
+  tpl('blush-editorial', 'Blush Editorial', 'special', ['#F8E7E6', '#6F3D43', '#C98B91', '#E7CBC9'], {
+    title: 'IN THE MOOD', caption: 'this is us', font: 'display', layout: 'strip', border: 'none', pattern: 'none', deco: ['heart'], decoCount: 6, radius: 24, tags: ['new'],
+  }),
+  tpl('sage-portrait', 'Sage Portrait', 'special', ['#EEF1EA', '#31463A', '#9CAA91', '#D7DDD2'], {
+    title: 'SLOW DAYS', caption: 'little portraits', font: 'hand', layout: 'polaroid', border: 'none', pattern: 'none', deco: ['leaf'], decoCount: 7, radius: 16, tags: ['popular'],
+  }),
+  tpl('pearl-rose', 'Pearl & Rose', 'special', ['#FAF7F4', '#784A55', '#D6A4AD', '#E6DEDA'], {
+    title: 'YOU + ME', caption: 'beautifully ordinary', font: 'script', layout: 'grid', border: 'none', pattern: 'none', deco: ['flower', 'heart'], decoCount: 8, radius: 20, tags: ['featured', 'popular'],
+  }),
+  tpl('cloud-blue', 'Cloud Blue', 'special', ['#EDF4F7', '#344C58', '#91AEBB', '#D6E2E7'], {
+    title: 'BLUE HOUR', caption: 'keep this feeling', font: 'body', layout: 'strip', border: 'none', pattern: 'none', deco: ['cloud', 'sparkle'], decoCount: 10, radius: 18, tags: ['new'],
+  }),
+  tpl('afterglow', 'Afterglow', 'special', ['#2B1F24', '#FFF1EA', '#EBC3B6', '#554148'], {
+    title: 'AFTERGLOW', caption: 'one more photo', font: 'display', layout: 'strip', border: 'none', pattern: 'none', deco: ['star'], decoCount: 5, radius: 14, tags: ['featured'],
+  }),
 ]

@@ -5,7 +5,7 @@ import Navbar from './Navbar'
 import Footer from './Footer'
 import { useSoundSetting } from '@/contexts/SoundContext'
 
-const MUSIC_URL = (import.meta.env.VITE_MUSIC_URL as string | undefined)?.trim() ?? ''
+const MUSIC_URL = ((import.meta.env.VITE_MUSIC_URL as string | undefined)?.trim() ?? '') || 'https://files.catbox.moe/wh0js2.webm'
 
 export default function Layout() {
   const { pathname, hash } = useLocation()
@@ -27,6 +27,13 @@ export default function Layout() {
     }
     play()
 
+    const restart = () => {
+      if (!enabled) return
+      audio.currentTime = 0
+      void audio.play().catch(() => setBlocked(true))
+    }
+    audio.addEventListener('ended', restart)
+
     const unlock = () => {
       play()
       if (!blocked) {
@@ -40,6 +47,7 @@ export default function Layout() {
     return () => {
       window.removeEventListener('pointerdown', unlock)
       window.removeEventListener('keydown', unlock)
+      audio.removeEventListener('ended', restart)
       audio.pause()
       audioRef.current = null
     }
