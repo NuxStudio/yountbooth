@@ -14,6 +14,8 @@ export interface RenderOptions {
   scale?: number
   /** stiker dan teks tambahan dari editor */
   overlays?: Overlay[]
+  /** gambar latar belakang strip dari URL */
+  stripBackground?: string
 }
 
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -322,7 +324,12 @@ export function renderStrip(canvas: HTMLCanvasElement, tpl: TemplateConfig, opts
 
   c.fillStyle = p.bg
   c.fillRect(0, 0, geo.width, geo.height)
-  drawPattern(c, tpl.pattern, geo.width, geo.height, p.accent)
+  const background = opts.stripBackground ? stripBackgroundCache.get(opts.stripBackground) : undefined
+  if (background) {
+    drawCover(c, background, { x: 0, y: 0, w: geo.width, h: geo.height })
+  } else {
+    drawPattern(c, tpl.pattern, geo.width, geo.height, p.accent)
+  }
   drawBorder(c, tpl.border, geo.width, geo.height, p.ink, p.accent, p.bg)
   drawDetailedTheme(c, tpl, geo)
   drawDecorations(c, tpl, geo)
@@ -438,6 +445,23 @@ export async function loadTemplateFonts(): Promise<void> {
 }
 
 const overlayImageCache = new Map<string, HTMLImageElement | HTMLCanvasElement>()
+const stripBackgroundCache = new Map<string, HTMLImageElement>()
+
+export function loadStripBackground(src?: string): Promise<void> {
+  if (!src) return Promise.resolve()
+  if (stripBackgroundCache.has(src)) return Promise.resolve()
+  return new Promise((resolve) => {
+    const image = new Image()
+    image.crossOrigin = 'anonymous'
+    image.onload = () => {
+      stripBackgroundCache.set(src, image)
+      document.dispatchEvent(new CustomEvent('yountbooth:overlay-loaded'))
+      resolve()
+    }
+    image.onerror = () => resolve()
+    image.src = src
+  })
+}
 
 function removeStickerBackground(image: HTMLImageElement): HTMLCanvasElement {
   const canvas = document.createElement('canvas')

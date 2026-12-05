@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Download, RotateCw, Save, Trash2, Type } from 'lucide-react'
-import { computeGeometry, loadTemplateFonts, loadOverlayImages, renderStrip } from '@/engine/canvasRenderer'
+import { computeGeometry, loadTemplateFonts, loadOverlayImages, loadStripBackground, renderStrip } from '@/engine/canvasRenderer'
 import { DEFAULT_ADJUST, DEFAULT_CROP, LOOKS, processPhoto, type Adjust, type CropEdit, type LookKey } from '@/engine/filterEngine'
 import { downloadBlob, exportStrip, type ExportFormat } from '@/engine/exportImage'
 import { usePhotoSession } from '@/contexts/SessionContext'
@@ -58,6 +58,20 @@ const IMAGE_STICKERS = [
   'https://files.catbox.moe/t78ljt.jpg',
   'https://files.catbox.moe/kk32jc.jpg',
 ]
+const STRIP_BACKGROUNDS = [
+  'https://files.catbox.moe/d9r4bz.jpg',
+  'https://files.catbox.moe/7jb0q0.jpg',
+  'https://files.catbox.moe/aoytiw.jpg',
+  'https://files.catbox.moe/69so2j.jpg',
+  'https://files.catbox.moe/lc7vw3.jpg',
+  'https://files.catbox.moe/1m76jl.jpg',
+  'https://files.catbox.moe/nxa66i.jpg',
+  'https://files.catbox.moe/6gs1tz.jpg',
+  'https://files.catbox.moe/biau2q.jpg',
+  'https://files.catbox.moe/ljyqck.jpg',
+  'https://files.catbox.moe/kaml89.jpg',
+  'https://files.catbox.moe/kci3yk.jpg',
+]
 const BORDERS: BorderStyle[] = ['none', 'solid', 'double', 'dashed', 'dotted', 'scallop', 'film']
 const FONTS: { key: FontKey; label: string }[] = [
   { key: 'display', label: 'Playfair' }, { key: 'script', label: 'Cormorant script' }, { key: 'body', label: 'DM Sans' },
@@ -67,6 +81,7 @@ const PATTERNS: Pattern[] = ['none', 'dots', 'stripes', 'checker', 'grid', 'half
 
 interface Overrides {
   bg?: string; accent?: string; ink?: string
+  stripBackground?: string
   border?: BorderStyle; font?: FontKey; pattern?: Pattern
   gap?: number; margin?: number; radius?: number; decoCount?: number
   title?: string; caption?: string
@@ -157,15 +172,16 @@ export default function PhotoEditor() {
   useEffect(() => {
     let cancelled = false
     const draw = () => {
-      if (!cancelled && canvasRef.current) renderStrip(canvasRef.current, tpl, { photos: processed, count, footerText, overlays, scale: PREVIEW_SCALE })
+      if (!cancelled && canvasRef.current) renderStrip(canvasRef.current, tpl, { photos: processed, count, footerText, overlays, scale: PREVIEW_SCALE, stripBackground: ov.stripBackground })
     }
     draw()
     void loadTemplateFonts().then(draw)
     void loadOverlayImages(overlays).then(draw)
+    void loadStripBackground(ov.stripBackground).then(draw)
     const redraw = () => draw()
     document.addEventListener('yountbooth:overlay-loaded', redraw)
     return () => { cancelled = true; document.removeEventListener('yountbooth:overlay-loaded', redraw) }
-  }, [tpl, processed, count, footerText, overlays])
+  }, [tpl, processed, count, footerText, overlays, ov.stripBackground])
 
   useEffect(() => {
     setCrops((current) => photos.map((_, i) => current[i] ? { ...current[i] } : { ...DEFAULT_CROP }))
@@ -243,7 +259,7 @@ export default function PhotoEditor() {
     const pw = geo.frames[0].photo.w * 2
     const ph = geo.frames[0].photo.h * 2
     const full = photos.map((p, i) => processPhoto(p, crops[i] ?? DEFAULT_CROP, pw, ph, adjust, i + 1))
-    return exportStrip(tpl, full, { count, footerText, format, overlays, scale: 2 })
+    return exportStrip(tpl, full, { count, footerText, format, overlays, scale: 2, stripBackground: ov.stripBackground })
   }
   const download = async (format: ExportFormat) => {
     setBusy(true); setNotice('')
@@ -340,6 +356,18 @@ export default function PhotoEditor() {
             <Slider label="Margin" value={tpl.margin} min={30} max={64} onChange={(v) => patchOv({ margin: v })} />
             <Slider label="Corner radius" value={tpl.radius} min={0} max={40} onChange={(v) => patchOv({ radius: v })} />
             <Slider label="Decorations" value={tpl.decoCount} min={0} max={40} onChange={(v) => patchOv({ decoCount: v })} />
+            <div className="field"><span>Strip background</span>
+              <div className="strip-background-grid" aria-label="Strip background choices">
+                <button type="button" className={`strip-background-button ${!ov.stripBackground ? 'is-on' : ''}`} onClick={() => patchOv({ stripBackground: undefined })} aria-label="Use template background">
+                  <span>None</span>
+                </button>
+                {STRIP_BACKGROUNDS.map((src, index) => (
+                  <button key={src} type="button" className={`strip-background-button ${ov.stripBackground === src ? 'is-on' : ''}`} onClick={() => patchOv({ stripBackground: src })} aria-label={`Use strip background ${index + 1}`}>
+                    <img src={src} alt="" draggable={false} />
+                  </button>
+                ))}
+              </div>
+            </div>
             <button type="button" className="btn btn-ghost" onClick={() => setOv({})}>Reset frame</button>
           </div>
         )}
