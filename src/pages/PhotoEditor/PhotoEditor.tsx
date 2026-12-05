@@ -13,10 +13,10 @@ import { type BorderStyle, type FontKey, type Overlay, type Pattern, type Templa
 import type { PhotoSource } from '@/engine/canvasRenderer'
 import TemplateCanvas from '@/components/templates/TemplateCanvas'
 
-type Tab = 'look' | 'adjust' | 'frame' | 'stickers' | 'photo'
+type Tab = 'look' | 'adjust' | 'frame' | 'background' | 'stickers' | 'photo'
 const TABS: { key: Tab; label: string }[] = [
   { key: 'look', label: 'Look' }, { key: 'adjust', label: 'Adjust' }, { key: 'frame', label: 'Frame' },
-  { key: 'stickers', label: 'Stickers & text' }, { key: 'photo', label: 'Crop' },
+  { key: 'background', label: 'Background' }, { key: 'stickers', label: 'Stickers & text' }, { key: 'photo', label: 'Crop' },
 ]
 const IMAGE_STICKERS = [
   'https://files.catbox.moe/509tuc.jpg',
@@ -369,6 +369,33 @@ export default function PhotoEditor() {
               </div>
             </div>
             <button type="button" className="btn btn-ghost" onClick={() => setOv({})}>Reset frame</button>
+          </div>
+        )}
+
+        {tab === 'background' && (
+          <div className="stack">
+            <div className="field"><span>Background color</span>
+              <input type="color" value={tpl.palette.bg} onChange={(e) => patchOv({ bg: e.target.value })} />
+            </div>
+            <div className="field"><span>Accent color</span>
+              <input type="color" value={tpl.palette.accent} onChange={(e) => patchOv({ accent: e.target.value })} />
+            </div>
+            <div className="field"><span>Text color</span>
+              <input type="color" value={tpl.palette.ink} onChange={(e) => patchOv({ ink: e.target.value })} />
+            </div>
+            <div className="field"><span>Strip background</span>
+              <div className="strip-background-grid" aria-label="Strip background choices">
+                <button type="button" className={`strip-background-button ${!ov.stripBackground ? 'is-on' : ''}`} onClick={() => patchOv({ stripBackground: undefined })} aria-label="Use template background">
+                  <span>None</span>
+                </button>
+                {STRIP_BACKGROUNDS.map((src, index) => (
+                  <button key={src} type="button" className={`strip-background-button ${ov.stripBackground === src ? 'is-on' : ''}`} onClick={() => patchOv({ stripBackground: src })} aria-label={`Use strip background ${index + 1}`}>
+                    <img src={src} alt="" draggable={false} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button type="button" className="btn btn-ghost" onClick={() => setOv({})}>Reset background</button>
           </div>
         )}
 
