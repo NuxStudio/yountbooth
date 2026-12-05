@@ -71,6 +71,15 @@ const STRIP_BACKGROUNDS = [
   'https://files.catbox.moe/ljyqck.jpg',
   'https://files.catbox.moe/kaml89.jpg',
   'https://files.catbox.moe/kci3yk.jpg',
+  'https://files.catbox.moe/ckbhbu.jpg',
+  'https://files.catbox.moe/4qarfj.jpg',
+  'https://files.catbox.moe/bgjjy0.jpg',
+  'https://files.catbox.moe/7i4jwf.jpg',
+  'https://files.catbox.moe/9w4pup.jpg',
+  'https://files.catbox.moe/qg1odz.jpg',
+  'https://files.catbox.moe/vs8hxg.jpg',
+  'https://files.catbox.moe/01naa8.jpg',
+  'https://files.catbox.moe/wfw21k.jpg',
 ]
 const BORDERS: BorderStyle[] = ['none', 'solid', 'double', 'dashed', 'dotted', 'scallop', 'film']
 const FONTS: { key: FontKey; label: string }[] = [
