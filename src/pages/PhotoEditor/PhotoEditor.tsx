@@ -328,7 +328,7 @@ export default function PhotoEditor() {
                     aria-selected={base.id === template.id}
                     aria-label={template.name}
                     className={`template-option ${base.id === template.id ? 'is-on' : ''}`}
-                    onClick={() => { select(template.id); setOv({}) }}
+                    onClick={() => { select(template.id); setOv((current) => ({ stripBackground: current.stripBackground })) }}
                   >
                     <TemplateCanvas template={template} count={count} scale={0.25} />
                   </button>
@@ -356,19 +356,7 @@ export default function PhotoEditor() {
             <Slider label="Margin" value={tpl.margin} min={30} max={64} onChange={(v) => patchOv({ margin: v })} />
             <Slider label="Corner radius" value={tpl.radius} min={0} max={40} onChange={(v) => patchOv({ radius: v })} />
             <Slider label="Decorations" value={tpl.decoCount} min={0} max={40} onChange={(v) => patchOv({ decoCount: v })} />
-            <div className="field"><span>Strip background</span>
-              <div className="strip-background-grid" aria-label="Strip background choices">
-                <button type="button" className={`strip-background-button ${!ov.stripBackground ? 'is-on' : ''}`} onClick={() => patchOv({ stripBackground: undefined })} aria-label="Use template background">
-                  <span>None</span>
-                </button>
-                {STRIP_BACKGROUNDS.map((src, index) => (
-                  <button key={src} type="button" className={`strip-background-button ${ov.stripBackground === src ? 'is-on' : ''}`} onClick={() => patchOv({ stripBackground: src })} aria-label={`Use strip background ${index + 1}`}>
-                    <img src={src} alt="" draggable={false} />
-                  </button>
-                ))}
-              </div>
-            </div>
-            <button type="button" className="btn btn-ghost" onClick={() => setOv({})}>Reset frame</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setOv((current) => ({ stripBackground: current.stripBackground }))}>Reset frame</button>
           </div>
         )}
 
@@ -395,7 +383,7 @@ export default function PhotoEditor() {
                 ))}
               </div>
             </div>
-            <button type="button" className="btn btn-ghost" onClick={() => setOv({})}>Reset background</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setOv((current) => ({ ...current, bg: undefined, accent: undefined, ink: undefined, stripBackground: undefined }))}>Reset background</button>
           </div>
         )}
 
